@@ -6,13 +6,17 @@
 /*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/22 14:21:05 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/08/25 16:05:10 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2025/08/25 18:07:23 by mmaksimo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "HttpRequest.hpp"
 
-HttpRequest::HttpRequest() {}
+HttpRequest::HttpRequest() {
+	_hasBody = false;
+	// valid = false;
+	
+}
 
 HttpRequest::~HttpRequest() {}
 
@@ -51,21 +55,26 @@ bool HttpRequest::parseRequestLine(const std::string& line) {
 		return false;
 	}
 	
-	requestLine.method = tokens[0];
-	requestLine.requestTarget = tokens[1];
-	requestLine.protocolVersion = tokens[2];
+	_requestLine.method = tokens[0];
+	_requestLine.requestTarget = tokens[1];
+	_requestLine.protocolVersion = tokens[2];
 	
 	return true;
 }
 
-bool HttpRequest::parseHeaders(const std::vector<std::string>& lines, size_t startIndex) {
+bool HttpRequest::parseHeaders(const std::vector<std::string>& lines, size_t* startIndex) {
 	size_t colonPos = 0;
 	std::string key = ""; 
 	std::string value = "";
 	
-	for (size_t i = startIndex; i < lines.size(); ++i) {
+	for (size_t i = *startIndex; i < lines.size(); ++i) {
 		const std::string& line = lines[i];
 		
+		if (line.empty()) {
+			_hasBody = hasContentLength() || hasTransferEncoding();
+			*startIndex = i + 1;
+			break;
+		}
 		if (line.empty()) {
 			break;
 		}
@@ -87,7 +96,7 @@ bool HttpRequest::parseHeaders(const std::vector<std::string>& lines, size_t sta
 			return false;
 		}
 		
-		headers[key] = value;
+		_headers[key] = value;
 	}
 	
 	return true;
@@ -111,33 +120,86 @@ bool HttpRequest::parseRequest(const std::string& rawRequest) {
 	if (!parseRequestLine(lines[requestLineIndex])) {
 		return false;
 	}
-	if (!parseHeaders(lines, requestLineIndex + 1)) {
+	requestLineIndex++;
+	if (!parseHeaders(lines, &requestLineIndex)) {
 		return false;
 	}
-	
+
+	// need to parse body if present and maybe parse from rawRequest instead of lines!
+	if (_hasBody && requestLineIndex < lines.size()) {
+		std::string body;
+		for (size_t i = requestLineIndex; i < lines.size(); ++i) {
+			body += lines[i];
+			if (i != lines.size() - 1) {
+				body += "\n";
+			}
+		}
+		_body = body;
+		if (_headers.find("Content-Length") != _headers.end()) {
+			size_t contentLength = std::strtod(_headers["Content-Length"].c_str(), NULL);
+			if (contentLength != _body.length()) {
+				return false;
+			}
+		}
+	}
 	// valid = true;
 	return true;
 }
 
+
+RequestLine_t HttpRequest::getRequestLine() const {
+	return _requestLine;
+}
+
+std::string HttpRequest::getMethod() const {
+	return _requestLine.method;
+}
+
+std::string HttpRequest::getTarget() const {
+	return _requestLine.requestTarget;
+}
+
+std::string HttpRequest::getProtocol() const {
+	return _requestLine.protocolVersion;
+}
+
 std::string HttpRequest::getHeader(const std::string& name) const {
-	std::map<std::string, std::string>::const_iterator it = headers.find(name);
-	return (it != headers.end()) ? it->second : "";
+	std::map<std::string, std::string>::const_iterator it = _headers.find(name);
+	return (it != _headers.end()) ? it->second : "";
 }
 
 const std::map<std::string, std::string>& HttpRequest::getHeaders() const {
-	return headers;
+	return _headers;
+}
+
+std::string HttpRequest::getBody() const {
+	return _body;
 }
 
 
+bool HttpRequest::hasContentLength() const {
+	if (_headers.find("Content-Length") != _headers.end()) {
+		return true;
+	}
+	return false;
+}
+
+bool HttpRequest::hasTransferEncoding() const {
+	if (_headers.find("Transfer-Encoding") != _headers.end()) {
+		return true;
+	}
+	return false;
+}
+
 // temporary debug function
 void HttpRequest::printDebug() const {
-	std::cout << "Method: " << requestLine.method << std::endl;
-	std::cout << "Target: " << requestLine.requestTarget << std::endl;
-	std::cout << "Version: " << requestLine.protocolVersion << std::endl;
+	std::cout << "Method: " << _requestLine.method << std::endl;
+	std::cout << "Target: " << _requestLine.requestTarget << std::endl;
+	std::cout << "Version: " << _requestLine.protocolVersion << std::endl;
 	std::cout << "Headers:" << std::endl;
 	
 	std::map<std::string, std::string>::const_iterator it;
-	for (it = headers.begin(); it != headers.end(); ++it) {
+	for (it = _headers.begin(); it != _headers.end(); ++it) {
 		std::cout << "  " << it->first << ": " << it->second << std::endl;
 	}
 }

@@ -6,11 +6,11 @@
 /*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/20 16:15:27 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/08/25 16:38:58 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2025/08/25 18:09:05 by mmaksimo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "HttpRequest.hpp"
+#include "../incl/HttpRequest.hpp"
 #include <stdio.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -38,6 +38,7 @@ int testRequest(const char buffer[]) {
 	std::cout << "HTTP version:\t" << request.getProtocol() << std::endl;
 	std::cout << "Host:\t\t" << request.getHeader("Host") << std::endl;
 	std::cout << "User-Agent:\t" << request.getHeader("User-Agent") << std::endl;
+	std::cout << "Body:\n" << request.getBody() << std::endl;
 	
 	if (request.getHeader("Host") != "localhost:8000") {
 		return 400;
