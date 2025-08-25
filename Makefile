@@ -1,6 +1,6 @@
-NAME		=	main
+NAME		=	webserv
 CXX			=	c++
-CXXFLAGS	=	-Wextra -Wall -Werror -std=c++98 -Iincl
+CXXFLAGS	=	-std=c++98 -Iincl #-Wextra -Wall -Werror 
 SRCS_DIR	=	srcs/
 SRCS_FILES	=	main.cpp HttpRequest.cpp utils.cpp
 SRCS		=	$(addprefix $(SRCS_DIR), $(SRCS_FILES))

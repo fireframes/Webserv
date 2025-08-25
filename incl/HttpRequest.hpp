@@ -6,7 +6,7 @@
 /*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/22 14:07:12 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/08/22 15:41:21 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2025/08/25 15:34:07 by mmaksimo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,11 +34,11 @@ class HttpRequest {
 		RequestLine_t						requestLine;
 		std::map<std::string, std::string>	headers;
 		std::string							body;
-		bool								valid;
+		// bool								valid;
 
 		std::vector<std::string> splitLines(const std::string& request);
 		bool parseRequestLine(const std::string& line);
-		bool parseHeaders(const std::vector<std::string>& lines);
+		bool parseHeaders(const std::vector<std::string>& lines, size_t startIndex);
 	
 	public:
 		HttpRequest();
@@ -46,12 +46,11 @@ class HttpRequest {
 	
 		bool parseRequest(const std::string& rawRequest);
 		
-		bool isValid() const { return valid; }
+		// bool isValid() const { return valid; }
 		RequestLine_t getRequestLine() const { return requestLine; }
 		std::string getMethod() const { return requestLine.method; }
-		std::string getRequestTarget() const { return requestLine.requestTarget; }
-		std::string getProtocolVersion() const { return requestLine.protocolVersion; }
-		
+		std::string getTarget() const { return requestLine.requestTarget; }
+		std::string getProtocol() const { return requestLine.protocolVersion; }
 		std::string getHeader(const std::string& name) const;
 		const std::map<std::string, std::string>& getHeaders() const;
 		
@@ -59,17 +58,7 @@ class HttpRequest {
 		std::string getBody() const { return body; }
 		
 		// temporary debug function
-		void printDebug() const {
-			std::cout << "Method: " << requestLine.method << std::endl;
-			std::cout << "Target: " << requestLine.requestTarget << std::endl;
-			std::cout << "Version: " << requestLine.protocolVersion << std::endl;
-			std::cout << "Headers:" << std::endl;
-			
-			for (std::map<std::string, std::string>::const_iterator it = headers.begin(); 
-				 it != headers.end(); ++it) {
-				std::cout << "  " << it->first << ": " << it->second << std::endl;
-			}
-		}
+		void printDebug() const;
 };
 
 #endif
