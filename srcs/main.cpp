@@ -18,7 +18,7 @@
 #include <netinet/in.h>
 #include <string.h>
 
-#define PORT 8000
+#define PORT 8888
 
 int testRequest(const char buffer[]) {
 	HttpRequest request;
@@ -40,7 +40,7 @@ int testRequest(const char buffer[]) {
 	std::cout << "User-Agent:\t" << request.getHeader("User-Agent") << std::endl;
 	std::cout << "Body:\n" << request.getBody() << std::endl;
 	
-	if (request.getHeader("Host") != "localhost:8000") {
+	if (request.getHeader("Host") != "localhost:8888") {
 		return 400;
 	}
 	if (request.getMethod() == "GET") {
