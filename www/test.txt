@@ -1,0 +1,25 @@
+Hello from WebServ!
+
+This is a plain text file served by our custom HTTP server.
+
+===========================================
+WebServ - School 42 Project
+===========================================
+
+If you're seeing this, your server is correctly:
+- Parsing HTTP requests
+- Serving static files
+- Setting appropriate Content-Type headers
+
+Test Information:
+- File Type: text/plain
+- Date: 2025
+- Project: webserv (42 curriculum)
+
+Some test content:
+Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+Testing special characters: !@#$%^&*()_+-=[]{}|;':",./<>?
+
+End of test file.

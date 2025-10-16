@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebServ - 42 Project</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 50px;
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            color: #667eea;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        .info {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .links {
+            margin-top: 30px;
+        }
+        .links a {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 12px 25px;
+            margin: 5px;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        .links a:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .status {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 WebServ</h1>
+        <p class="subtitle">School 42 HTTP Server Project</p>
+        
+        <div class="info">
+            <p class="status">✓ Server is running successfully!</p>
+            <p style="margin-top: 10px; color: #666;">
+                This is a custom HTTP server implementation written in C++ as part of the 42 curriculum.
+            </p>
+        </div>
+
+        <h2 style="margin-top: 30px; color: #333;">Features</h2>
+        <ul style="margin: 15px 0; padding-left: 20px; color: #666;">
+            <li>HTTP/1.1 protocol support</li>
+            <li>GET, POST, DELETE methods</li>
+            <li>Custom error pages</li>
+            <li>Static file serving</li>
+            <li>CGI support</li>
+        </ul>
+
+        <div class="links">
+            <a href="/test.txt">View Test File</a>
+            <a href="/nonexistent">Test 404 Error</a>
+            <a href="/upload">Upload Test</a>
+        </div>
+
+        <p style="margin-top: 40px; text-align: center; color: #999; font-size: 0.9em;">
+            Made with ❤️ at 42 Bangkok
+        </p>
+    </div>
+</body>
+</html>

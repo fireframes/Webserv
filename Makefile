@@ -1,8 +1,8 @@
 NAME		=	webserv
 CXX			=	c++
-CXXFLAGS	=	-std=c++98 -Iincl #-Wextra -Wall -Werror 
+CXXFLAGS	=	-std=c++98 -Iincl -Wextra -Wall -Werror 
 SRCS_DIR	=	srcs/
-SRCS_FILES	=	main.cpp HttpRequest.cpp utils.cpp
+SRCS_FILES	=	main_test.cpp HttpRequest.cpp HttpResponse.cpp
 SRCS		=	$(addprefix $(SRCS_DIR), $(SRCS_FILES))
 OBJS		=	${SRCS:.cpp=.o}
 
