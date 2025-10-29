@@ -1,0 +1,33 @@
+#ifndef SERVER_HPP
+#define SERVER_HPP
+
+#include <vector>
+#include <string>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include "Client.hpp"
+
+class Server
+{
+private:
+	std::string 		_host;
+	int                 _port;
+	std::string 		_root;
+	std::string 		_index;
+	int                 _serverFd;
+    struct sockaddr_in  _addr;
+    std::vector<Client*> _clients;
+
+    void acceptClient();
+    void handleClient(Client* client);
+    void closeClient(Client* client);
+
+public:
+    Server(const std::string& host, int port, const std::string& root, const std::string &index);
+    ~Server();
+
+    void init();
+    // void run();
+};
+
+#endif

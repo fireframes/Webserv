@@ -1,0 +1,320 @@
+#include "ConfigParser.hpp"
+#include "utils.hpp"
+#include <sstream>
+#include <fcntl.h>
+#include <unistd.h>
+
+static std::string read_config_file(const std::string& filename)
+{
+    int fd = open(filename.c_str(), O_RDONLY);
+
+    if (fd == -1)
+        return "";
+    std::string result;
+    char buffer[4096];
+    ssize_t bytes_read;
+    while ((bytes_read = read(fd, buffer, sizeof(buffer))) > 0)
+        result.append(buffer, bytes_read);
+    close(fd);
+    return (result);
+}
+
+ConfigParser::ConfigParser() : current_pos_(0) {}
+
+const Token& ConfigParser::currentToken()
+{
+    if (current_pos_ >= tokens_.size())
+	{
+        static Token eof_token(EOF_TOKEN, "", 0);
+        return eof_token;
+    }
+    return (tokens_[current_pos_]);
+}
+
+void ConfigParser::nextToken()
+{
+    if (current_pos_ < tokens_.size())
+        current_pos_++;
+}
+
+void ConfigParser::expectToken(TokenType expected_type)
+{
+    if (currentToken().type != expected_type)
+    {
+        std::string msg;
+        if (expected_type == LBRACE)
+            msg = "Expected '{' after directive name";
+        else if (expected_type == RBRACE)
+            msg = "Expected '}' to close block (check for missing semicolons)";
+        else if (expected_type == SEMICOLON)
+            msg = "Expected ';' after directive value";
+        else if (expected_type == NUMBER)
+            msg = "Expected number (e.g., port 8080)";
+        else
+            msg = "Syntax error in configuration";
+            
+        if (currentToken().type == EOF_TOKEN)
+            msg += " but reached end of file";
+        else
+            msg += " but found '" + currentToken().value + "'";
+            
+        throw ConfigError(msg, currentToken().line_number);
+    }
+}
+
+void ConfigParser::expectToken(const std::string& expected_value)
+{
+    if (currentToken().value != expected_value)
+	{
+        std::ostringstream oss;
+        oss << "Expected '" << expected_value << "' but found '" << currentToken().value << "'";
+        throw ConfigError(oss.str(), currentToken().line_number);
+    }
+}
+
+int ConfigParser::parseInt()
+{
+    expectToken(NUMBER);
+    int value = ft_atoi(currentToken().value);
+    nextToken();
+    return (value);
+}
+
+std::string ConfigParser::parseString()
+{
+    if (currentToken().type != STRING && currentToken().type != IDENTIFIER)
+        throw ConfigError("Expected string value", currentToken().line_number);
+    std::string value = currentToken().value;
+    nextToken();
+    return (value);
+}
+
+bool ConfigParser::hasMoreTokens()
+{
+    return (current_pos_ < tokens_.size() && currentToken().type != EOF_TOKEN);
+}
+
+Config ConfigParser::parseConfig()
+{
+    Config config;
+    
+    if (!hasMoreTokens())
+        throw ConfigError("Empty configuration file - add a server block like: server { listen 8080; }", 1);
+    
+    while (hasMoreTokens())
+    {
+        if (currentToken().value == "server")
+        {
+            ServerConfig server = parseServerBlock();
+            config.addServer(server);
+        }
+        else
+        {
+            throw ConfigError("Only 'server' blocks allowed at top level, found '" + 
+                            currentToken().value + "'", currentToken().line_number);
+        }
+    }
+    return (config);
+}
+
+ServerConfig ConfigParser::parseServerBlock()
+{
+    expectToken("server");
+    nextToken();
+    expectToken(LBRACE);
+    nextToken();
+    ServerConfig server;
+	bool has_listen = false;
+
+    while (hasMoreTokens() && currentToken().type != RBRACE)
+	{
+		if (currentToken().value == "listen")
+            has_listen = true;
+        parseServerDirective(server);
+	}
+	if (!has_listen)
+        throw ConfigError("Server block missing required 'listen' directive", currentToken().line_number);
+    expectToken(RBRACE);
+    nextToken();
+    return (server);
+}
+
+LocationConfig ConfigParser::parseLocationBlock()
+{
+    expectToken("location");
+    nextToken();
+    
+    std::string path = parseString();
+    if (path.empty())
+        throw ConfigError("Location block requires a path (e.g., /, /static, /images)", 
+                        currentToken().line_number);
+    
+    LocationConfig location(path);
+    expectToken(LBRACE);
+    nextToken();
+    
+    while (hasMoreTokens() && currentToken().type != RBRACE)
+	{
+        if (currentToken().value == "root")
+		{
+            nextToken();
+            std::string root = parseString();
+            if (root.empty())
+                throw ConfigError("Root directive in location requires a path", currentToken().line_number);
+            location.setRoot(root);
+            expectToken(SEMICOLON);
+            nextToken();
+        }
+        else if (currentToken().value == "index")
+		{
+            nextToken();
+            if (currentToken().type == SEMICOLON)
+                throw ConfigError("Index directive needs at least one filename", currentToken().line_number);
+            while (hasMoreTokens() && currentToken().type != SEMICOLON) {
+                location.addIndexFile(parseString());
+            }
+            expectToken(SEMICOLON);
+            nextToken();
+        }
+        else if (currentToken().value == "autoindex")
+		{
+            nextToken();
+            std::string value = parseString();
+            if (value != "on" && value != "off" && value != "true" && value != "false")
+                throw ConfigError("Autoindex must be 'on', 'off', 'true', or 'false', not '" + 
+                                value + "'", currentToken().line_number);
+            location.setAutoindex(value == "on" || value == "true");
+            expectToken(SEMICOLON);
+            nextToken();
+        }
+		else if (currentToken().value == "allowed_methods")
+		{
+			nextToken();
+			if (currentToken().type == SEMICOLON)
+				throw ConfigError("allowed_methods directive requires at least one HTTP method (GET, POST, DELETE)", 
+								currentToken().line_number);
+			
+			std::vector<std::string> valid_methods;
+			valid_methods.push_back("GET");
+			valid_methods.push_back("POST");
+			valid_methods.push_back("DELETE");
+			valid_methods.push_back("HEAD");
+			valid_methods.push_back("PUT");
+			
+			while (hasMoreTokens() && currentToken().type != SEMICOLON) {
+				std::string method = parseString();
+				
+
+				std::string upper_method = method;
+				for (size_t i = 0; i < upper_method.length(); i++) {
+					if (upper_method[i] >= 'a' && upper_method[i] <= 'z')
+						upper_method[i] = upper_method[i] - 'a' + 'A';
+				}
+	
+				bool is_valid = false;
+				for (size_t i = 0; i < valid_methods.size(); i++) {
+					if (upper_method == valid_methods[i]) {
+						is_valid = true;
+						break;
+					}
+				}
+				
+				if (!is_valid)
+					throw ConfigError("Invalid HTTP method '" + method + 
+									"'. Valid methods: GET, POST, DELETE, HEAD, PUT", 
+									currentToken().line_number);
+				
+				location.addAllowedMethod(upper_method);
+			}
+			expectToken(SEMICOLON);
+			nextToken();
+		}
+		else
+		{
+			throw ConfigError("Unknown location directive '" + currentToken().value + 
+							"'. Valid in location: root, index, autoindex, allowed_methods", 
+							currentToken().line_number);
+		}
+    }
+    expectToken(RBRACE);
+    nextToken();
+    return (location);
+}
+
+void ConfigParser::parseServerDirective(ServerConfig& server)
+{
+    if (currentToken().value == "listen")
+    {
+        nextToken();
+        int port = parseInt();
+        if (port <= 0 || port > 65535)
+            throw ConfigError("Port " + ft_to_string(port) + " is invalid (valid range: 1-65535)", 
+                            currentToken().line_number);
+        
+        server.setPort(port);
+        expectToken(SEMICOLON);
+        nextToken();
+    }
+    else if (currentToken().value == "host")
+    {
+        nextToken();
+        std::string host = parseString();
+        if (host.empty())
+            throw ConfigError("Host directive requires a value (e.g., 127.0.0.1 or localhost)", 
+                            currentToken().line_number);
+        server.setHost(host);
+        expectToken(SEMICOLON);
+        nextToken();
+    }
+    else if (currentToken().value == "root")
+    {
+        nextToken();
+        std::string root = parseString();
+        if (root.empty())
+            throw ConfigError("Root directive requires a directory path (e.g., /var/www or docs/)", 
+                            currentToken().line_number);
+        server.setRoot(root);
+        expectToken(SEMICOLON);
+        nextToken();
+    }
+    else if (currentToken().value == "index")
+    {
+        nextToken();
+        std::string index = parseString();
+        if (index.empty())
+            throw ConfigError("Index directive requires a filename (e.g., index.html)", 
+                            currentToken().line_number);
+        server.setIndex(index);
+        expectToken(SEMICOLON);
+        nextToken();
+    }
+    else if (currentToken().value == "location")
+    {
+        LocationConfig location = parseLocationBlock();
+        server.addLocation(location);
+    }
+// NB: 	Deal with currentToken().value == "server_name") here later...
+    else
+    {
+        throw ConfigError("Unknown server directive '" + currentToken().value + 
+                         "'. Valid directives: listen, host, root, index, location", 
+                         currentToken().line_number);
+    }
+}
+
+Config ConfigParser::parseConfigFile(const std::string& filename)
+{
+    std::string content = read_config_file(filename);
+
+    if (content.empty())
+        throw ConfigError("Cannot open config file: " + filename, 0);
+    return (parseConfigString(content));
+}
+
+Config ConfigParser::parseConfigString(const std::string& config_text)
+{
+    Tokenizer tokenizer;
+    tokens_ = tokenizer.tokenize(config_text);
+    current_pos_ = 0;
+    return (parseConfig());
+}
