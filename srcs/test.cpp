@@ -121,6 +121,24 @@ void printLocationConfig(const LocationConfig& loc)
     }
 }
 
+void printErrorPages(const ServerConfig& server)
+{
+    const std::map<int, std::string>& error_pages = server.getErrorPages();
+    if (!error_pages.empty())
+    {
+        std::cout << "  Error pages:" << std::endl;
+        for (std::map<int, std::string>::const_iterator it = error_pages.begin(); 
+             it != error_pages.end(); ++it)
+        {
+            std::cout << "    " << it->first << " -> " << it->second << std::endl;
+        }
+    }
+    else
+    {
+        std::cout << "  Error pages: None configured (using defaults)" << std::endl;
+    }
+}
+
 int main(int argc, char **argv)
 {
 	Config config;
@@ -139,7 +157,11 @@ int main(int argc, char **argv)
 		allServerConfig = config.getServers();
 		for (size_t i = 0; i < allServerConfig.size(); i++)
 		{
-			std::cout << "\nServer " << i + 1 << " locations:" << std::endl;
+			std::cout << "\nServer " << i + 1 << ":" << std::endl;
+			std::cout << "  Port: " << allServerConfig[i].getPort() << std::endl;
+			std::cout << "  Host: " << allServerConfig[i].getHost() << std::endl;
+			printErrorPages(allServerConfig[i]);
+			std::cout << "\n  Locations:" << std::endl;
 			const std::vector<LocationConfig>& locations = allServerConfig[i].getLocations();
 			for (size_t j = 0; j < locations.size(); j++)
 			{
