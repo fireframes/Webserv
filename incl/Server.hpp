@@ -18,16 +18,18 @@ private:
     struct sockaddr_in  _addr;
     std::vector<Client*> _clients;
 
-    void acceptClient();
-    void handleClient(Client* client);
-    void closeClient(Client* client);
-
-public:
+	
+	public:
     Server(const std::string& host, int port, const std::string& root, const std::string &index);
     ~Server();
-
+	
     void init();
-    // void run();
+	int getFD();
+    int acceptClient();
+    int handleClient(Client* client);
+    void closeClient(Client* client);
+
+	std::vector<Client*>& getClients() { return _clients; }
 };
 
 #endif

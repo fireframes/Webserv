@@ -147,3 +147,8 @@ void Server::closeClient(Client* client)
         }
     }
 }
+
+int	Server::getFD()
+{
+	return _serverFd;
+}
