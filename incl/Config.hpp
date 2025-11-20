@@ -17,7 +17,7 @@ class Config
 	public:
 		Config();
 		void addServer(const ServerConfig& server);
-		const std::vector<ServerConfig>& getServers() const { return servers_; }
+		std::vector<ServerConfig>& getServers() { return servers_; }
 //    	ServerConfig* findServer(int port, const std::string& host);
 		size_t	getSize() const;
 };

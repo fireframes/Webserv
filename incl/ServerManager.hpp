@@ -21,7 +21,7 @@ class ServerManager
 		int				epollFD_;
 
 	public:
-		ServerManager(Config &config);
+		ServerManager(std::vector<Server *>& servers_);
 
 		void	run();
 };

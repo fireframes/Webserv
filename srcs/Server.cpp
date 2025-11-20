@@ -89,7 +89,7 @@ void Server::init()
 //     }
 // }
 
-void Server::acceptClient()
+int Server::acceptClient()
 {
     int newFd;
     struct sockaddr_in clientAddr;
@@ -99,39 +99,77 @@ void Server::acceptClient()
     if (newFd < 0)
 	{
         std::cerr << "accept() failed" << std::endl;
-        return;
+        return (-1);
     }
 
     Client* newClient = new Client(newFd);
     _clients.push_back(newClient);
     std::cout << "New connection accepted (fd=" << newFd << ")" << std::endl;
+	return (newFd);
 }
 
-void Server::handleClient(Client* client)
-{
-    char buffer[1024];
-    memset(buffer, 0, sizeof(buffer));
+// int Server::handleClient(Client* client)
+// {
+//     char buffer[1024];
+//     memset(buffer, 0, sizeof(buffer));
 
-    int bytesRead = recv(client->getFd(), buffer, sizeof(buffer) - 1, 0);
-    if (bytesRead <= 0)
+//     int bytesRead = recv(client->getFd(), buffer, sizeof(buffer) - 1, 0);
+//     if (bytesRead <= 0)
+// 	{
+//         std::cout << "Client disconnected (fd=" << client->getFd() << ")" << std::endl;
+//         closeClient(client);
+//         return (0);
+//     }
+
+//     client->appendData(std::string(buffer, bytesRead));
+
+//     // For now: just send Hello World
+//     std::string response =
+//         "HTTP/1.1 200 OK\r\n"
+//         "Content-Type: text/plain\r\n"
+//         "Content-Length: 12\r\n"
+//         "\r\n"
+//         "Hello World!";
+
+//     send(client->getFd(), response.c_str(), response.size(), 0);
+//     closeClient(client);
+// }
+
+
+int Server::handleClient(Client* client)
+{
+    char buf[4096];
+    memset(buf, 0, sizeof(buf));
+
+    int fd = client->getFd();
+    int n = recv(fd, buf, sizeof(buf), 0);
+
+    if (n == 0)
 	{
-        std::cout << "Client disconnected (fd=" << client->getFd() << ")" << std::endl;
+        std::cout << "[Server] Client closed: FD=" << fd << std::endl;
         closeClient(client);
-        return;
+        return (0);
     }
 
-    client->appendData(std::string(buffer, bytesRead));
-
-    // For now: just send Hello World
-    std::string response =
+    if (n < 0)
+	{
+        if (errno == EAGAIN || errno == EWOULDBLOCK)
+            return (1);
+        std::cout << "[Server] recv() error on FD=" << fd << std::endl;
+        closeClient(client);
+        return (0);
+    }
+    client->appendData(std::string(buf, n));
+    const std::string resp =
         "HTTP/1.1 200 OK\r\n"
         "Content-Type: text/plain\r\n"
         "Content-Length: 12\r\n"
         "\r\n"
         "Hello World!";
 
-    send(client->getFd(), response.c_str(), response.size(), 0);
+    send(fd, resp.c_str(), resp.size(), 0);
     closeClient(client);
+    return (0);
 }
 
 void Server::closeClient(Client* client)
@@ -151,4 +189,9 @@ void Server::closeClient(Client* client)
 int	Server::getFD()
 {
 	return _serverFd;
+}
+
+int Server::getPort()
+{
+	return _port;
 }

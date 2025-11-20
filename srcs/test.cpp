@@ -155,20 +155,44 @@ int main(int argc, char **argv)
 		// Load and parse configuration
         config = loadConfiguration(config_file);
 		allServerConfig = config.getServers();
-		for (size_t i = 0; i < allServerConfig.size(); i++)
+		// for (size_t i = 0; i < allServerConfig.size(); i++)
+		// {
+		// 	std::cout << "\nServer " << i + 1 << ":" << std::endl;
+		// 	std::cout << "  Port: " << allServerConfig[i].getPort() << std::endl;
+		// 	std::cout << "  Host: " << allServerConfig[i].getHost() << std::endl;
+		// 	printErrorPages(allServerConfig[i]);
+		// 	std::cout << "\n  Locations:" << std::endl;
+		// 	const std::vector<LocationConfig>& locations = allServerConfig[i].getLocations();
+		// 	for (size_t j = 0; j < locations.size(); j++)
+		// 	{
+		// 		//printLocationConfig(locations[j]);
+		// 	}
+		// }
+
+		std::vector<ServerConfig>& configs = config.getServers();
+		std::vector<Server *> servers_;
+
+		for (size_t i = 0; i < config.getSize(); i++)
 		{
-			std::cout << "\nServer " << i + 1 << ":" << std::endl;
-			std::cout << "  Port: " << allServerConfig[i].getPort() << std::endl;
-			std::cout << "  Host: " << allServerConfig[i].getHost() << std::endl;
-			printErrorPages(allServerConfig[i]);
-			std::cout << "\n  Locations:" << std::endl;
-			const std::vector<LocationConfig>& locations = allServerConfig[i].getLocations();
-			for (size_t j = 0; j < locations.size(); j++)
+			ServerConfig &sc = configs[i];
+
+			Server	*serptr = new Server(sc.getHost(), sc.getPort(), sc.getRoot(), sc.getIndex());
+			try
 			{
-				printLocationConfig(locations[j]);
+				serptr->init();
 			}
+			catch(const std::exception& e)
+			{
+				std::cerr << e.what() << '\n';
+			}
+			servers_.push_back(serptr);
 		}
-		ServerManager server(config);
+		for (int i = 0; i < 3; ++i)
+		{
+			std::cout << "port = " << servers_[i]->getPort() << std::endl;
+		}
+		ServerManager server(servers_);
+		server.run();
         
         // Generate HTTP response
         //http_response = generateHttpResponse(server_config);
@@ -194,7 +218,7 @@ int main(int argc, char **argv)
         //     handleRequest(new_sock, g_http_response);
         // }
     } catch (const ConfigError& e) {
-        std::cerr << "Configuration Error on line " << e.getLine() 
+        std::cerr << "Configuration Error on line " << e.getLine()
                   << ": " << e.getMessage() << std::endl;
         return 1;
     } catch (const std::exception& e) {

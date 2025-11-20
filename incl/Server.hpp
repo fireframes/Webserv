@@ -28,6 +28,7 @@ private:
     int acceptClient();
     int handleClient(Client* client);
     void closeClient(Client* client);
+	int getPort();
 
 	std::vector<Client*>& getClients() { return _clients; }
 };
