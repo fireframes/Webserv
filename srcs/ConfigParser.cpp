@@ -316,7 +316,7 @@ void ConfigParser::parseServerDirective(ServerConfig& server)
         // Add the same page for all specified error codes
         for (size_t i = 0; i < error_codes.size(); i++)
         {
-            server.addErrorPage(error_codes[i], page_path);
+            server.setErrorPage(error_codes[i], page_path);
         }
         
         expectToken(SEMICOLON);
