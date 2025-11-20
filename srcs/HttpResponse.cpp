@@ -6,7 +6,7 @@
 /*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/06 18:54:09 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/10/16 14:07:08 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2025/11/20 18:52:23 by mmaksimo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -422,11 +422,141 @@ void HttpResponse::date() {
 }
 
 std::string HttpResponse::getErrorPage(int code) {
-	std::string body = "<!DOCTYPE html>\n<html>\n<head>\n<title>" + 
-						toString(code) + " " + statusCodeString(code) + 
-						"</title>\n</head>\n<body>\n<h1>" + toString(code) + 
-						" " + statusCodeString(code) + "</h1>\n<hr>\n" +
-						"<p>webserv/1.0</p>\n</body>\n</html>\n";
+	std::string templatePath = "www/error.html";
+	std::ifstream file(templatePath.c_str());
+	std::string body;
+	
+	if (file.good()) {
+		std::stringstream buffer;
+		buffer << file.rdbuf();
+		body = buffer.str();
+		file.close();
+		
+		std::string errorCode = toString(code);
+		std::string errorTitle = statusCodeString(code);
+		std::string errorMessage;
+		std::string icon;
+		std::string gradient;
+		std::string buttonColor;
+		std::string shadowColor;
+		std::string shadowHoverColor;
+		
+		switch (code) {
+			case 400:
+				errorMessage = "The request could not be understood by the server.";
+				icon = "⚠️";
+				gradient = "135deg, #f093fb 0%, #f5576c 100%";
+				buttonColor = "white";
+				shadowColor = "rgba(245,87,108,0.3)";
+				shadowHoverColor = "rgba(245,87,108,0.4)";
+				break;
+			case 403:
+				errorMessage = "You don't have permission to access this resource on this server.";
+				icon = "🚫";
+				gradient = "135deg, #fa709a 0%, #fee140 100%";
+				buttonColor = "white";
+				shadowColor = "rgba(250,112,154,0.3)";
+				shadowHoverColor = "rgba(250,112,154,0.4)";
+				break;
+			case 404:
+				errorMessage = "The page you're looking for doesn't exist on this server.";
+				icon = "🔍";
+				gradient = "135deg, #ff8cece7 0%, #ff7184e1 100%";
+				buttonColor = "white";
+				shadowColor = "rgba(245,87,108,0.3)";
+				shadowHoverColor = "rgba(245,87,108,0.4)";
+				break;
+			case 405:
+				errorMessage = "The method specified in the request is not allowed.";
+				icon = "🚫";
+				gradient = "135deg, #fa709a 0%, #fee140 100%";
+				buttonColor = "white";
+				shadowColor = "rgba(250,112,154,0.3)";
+				shadowHoverColor = "rgba(250,112,154,0.4)";
+				break;
+			case 413:
+				errorMessage = "The request entity is larger than the server is willing to process.";
+				icon = "📦";
+				gradient = "135deg, #f093fb 0%, #f5576c 100%";
+				buttonColor = "white";
+				shadowColor = "rgba(245,87,108,0.3)";
+				shadowHoverColor = "rgba(245,87,108,0.4)";
+				break;
+			case 414:
+				errorMessage = "The URI provided was too long for the server to process.";
+				icon = "📏";
+				gradient = "135deg, #f093fb 0%, #f5576c 100%";
+				buttonColor = "white";
+				shadowColor = "rgba(245,87,108,0.3)";
+				shadowHoverColor = "rgba(245,87,108,0.4)";
+				break;
+			case 500:
+				errorMessage = "Something went wrong on the server. Please try again later.";
+				icon = "⚠️";
+				gradient = "135deg, #d299c2 0%, #fef9d7 100%";
+				buttonColor = "#333";
+				shadowColor = "rgba(210,153,194,0.3)";
+				shadowHoverColor = "rgba(210,153,194,0.4)";
+				break;
+			case 501:
+				errorMessage = "The server does not support the functionality required to fulfill the request.";
+				icon = "🔧";
+				gradient = "135deg, #d299c2 0%, #fef9d7 100%";
+				buttonColor = "#333";
+				shadowColor = "rgba(210,153,194,0.3)";
+				shadowHoverColor = "rgba(210,153,194,0.4)";
+				break;
+			case 505:
+				errorMessage = "The HTTP version used in the request is not supported by the server.";
+				icon = "🔢";
+				gradient = "135deg, #d299c2 0%, #fef9d7 100%";
+				buttonColor = "#333";
+				shadowColor = "rgba(210,153,194,0.3)";
+				shadowHoverColor = "rgba(210,153,194,0.4)";
+				break;
+			default:
+				errorMessage = "An error occurred while processing your request.";
+				icon = "❌";
+				gradient = "135deg, #667eea 0%, #764ba2 100%";
+				buttonColor = "white";
+				shadowColor = "rgba(102,126,234,0.3)";
+				shadowHoverColor = "rgba(102,126,234,0.4)";
+		}
+		
+		size_t pos;
+		while ((pos = body.find("{{ERROR_CODE}}")) != std::string::npos) {
+			body.replace(pos, 14, errorCode);
+		}
+		while ((pos = body.find("{{ERROR_TITLE}}")) != std::string::npos) {
+			body.replace(pos, 15, errorTitle);
+		}
+		while ((pos = body.find("{{ERROR_MESSAGE}}")) != std::string::npos) {
+			body.replace(pos, 17, errorMessage);
+		}
+		while ((pos = body.find("{{ICON}}")) != std::string::npos) {
+			body.replace(pos, 8, icon);
+		}
+		while ((pos = body.find("{{GRADIENT}}")) != std::string::npos) {
+			body.replace(pos, 12, gradient);
+		}
+		while ((pos = body.find("{{BUTTON_COLOR}}")) != std::string::npos) {
+			body.replace(pos, 16, buttonColor);
+		}
+		while ((pos = body.find("{{SHADOW_COLOR}}")) != std::string::npos) {
+			body.replace(pos, 16, shadowColor);
+		}
+		while ((pos = body.find("{{SHADOW_HOVER_COLOR}}")) != std::string::npos) {
+			body.replace(pos, 22, shadowHoverColor);
+		}
+		
+		return body;
+	}
+	
+	body = "<!DOCTYPE html>\n<html>\n<head>\n<title>" + 
+			toString(code) + " " + statusCodeString(code) + 
+			"</title>\n</head>\n<body>\n<h1>" + toString(code) + 
+			" " + statusCodeString(code) + "</h1>\n<hr>\n" +
+			"<p>webserv/1.0</p>\n</body>\n</html>\n";
 	return body;
 }
 

@@ -6,7 +6,7 @@
 /*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/16 13:49:43 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/10/16 13:53:43 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2025/11/20 18:27:16 by mmaksimo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@
 #include <netinet/in.h>
 #include <cstring>
 
-#define PORT 8888
+#define PORT 8080
 
 void setupTestServer(ServerConfig& server) {
 	server.setRoot("./www");
@@ -33,7 +33,7 @@ void setupTestServer(ServerConfig& server) {
 	server.addLocation(rootLoc);
 
 	Location uploadsLoc("/uploads/");
-	uploadsLoc.setRoot("./www/uploads");
+	uploadsLoc.setRoot("./www");
 	uploadsLoc.setAutoindex(true);
 	server.addLocation(uploadsLoc);
 
