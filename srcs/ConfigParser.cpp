@@ -139,7 +139,7 @@ ServerConfig ConfigParser::parseServerBlock()
     return (server);
 }
 
-LocationConfig ConfigParser::parseLocationBlock()
+Location ConfigParser::parseLocationBlock()
 {
     expectToken("location");
     nextToken();
@@ -149,7 +149,7 @@ LocationConfig ConfigParser::parseLocationBlock()
         throw ConfigError("Location block requires a path (e.g., /, /static, /images)", 
                         currentToken().line_number);
     
-    LocationConfig location(path);
+    Location location(path);
     expectToken(LBRACE);
     nextToken();
     
@@ -170,9 +170,15 @@ LocationConfig ConfigParser::parseLocationBlock()
             nextToken();
             if (currentToken().type == SEMICOLON)
                 throw ConfigError("Index directive needs at least one filename", currentToken().line_number);
-            while (hasMoreTokens() && currentToken().type != SEMICOLON) {
-                location.addIndexFile(parseString());
+            
+            std::string first_index = parseString();
+            location.setIndex(first_index);
+            
+            while (hasMoreTokens() && currentToken().type != SEMICOLON)
+            {
+                parseString();
             }
+            
             expectToken(SEMICOLON);
             nextToken();
         }
@@ -201,31 +207,28 @@ LocationConfig ConfigParser::parseLocationBlock()
 			valid_methods.push_back("HEAD");
 			valid_methods.push_back("PUT");
 			
+			std::vector<bool> methods(5, false);
+			
 			while (hasMoreTokens() && currentToken().type != SEMICOLON) {
 				std::string method = parseString();
 				
-
 				std::string upper_method = method;
 				for (size_t i = 0; i < upper_method.length(); i++) {
 					if (upper_method[i] >= 'a' && upper_method[i] <= 'z')
 						upper_method[i] = upper_method[i] - 'a' + 'A';
 				}
 	
-				bool is_valid = false;
-				for (size_t i = 0; i < valid_methods.size(); i++) {
-					if (upper_method == valid_methods[i]) {
-						is_valid = true;
-						break;
-					}
-				}
-				
-				if (!is_valid)
+				if (upper_method == "GET") methods[0] = true;
+				else if (upper_method == "POST") methods[1] = true;
+				else if (upper_method == "DELETE") methods[2] = true;
+				else if (upper_method == "PUT") methods[3] = true;
+				else if (upper_method == "HEAD") methods[4] = true;
+				else
 					throw ConfigError("Invalid HTTP method '" + method + 
 									"'. Valid methods: GET, POST, DELETE, HEAD, PUT", 
 									currentToken().line_number);
-				
-				location.addAllowedMethod(upper_method);
 			}
+			location.setMethods(methods);
 			expectToken(SEMICOLON);
 			nextToken();
 		}
@@ -292,7 +295,6 @@ void ConfigParser::parseServerDirective(ServerConfig& server)
     {
         nextToken();
         
-        // Collect all error codes (one or more)
         std::vector<int> error_codes;
         while (hasMoreTokens() && currentToken().type == NUMBER)
         {
@@ -307,13 +309,11 @@ void ConfigParser::parseServerDirective(ServerConfig& server)
             throw ConfigError("error_page directive requires at least one error code (e.g., 404, 500)", 
                             currentToken().line_number);
         
-        // Get the file path
         std::string page_path = parseString();
         if (page_path.empty())
             throw ConfigError("error_page directive requires a file path (e.g., /errors/404.html)", 
                             currentToken().line_number);
         
-        // Add the same page for all specified error codes
         for (size_t i = 0; i < error_codes.size(); i++)
         {
             server.setErrorPage(error_codes[i], page_path);
@@ -324,10 +324,9 @@ void ConfigParser::parseServerDirective(ServerConfig& server)
     }
     else if (currentToken().value == "location")
     {
-        LocationConfig location = parseLocationBlock();
+        Location location = parseLocationBlock();
         server.addLocation(location);
     }
-// NB: 	Deal with currentToken().value == "server_name") here later...
     else
     {
         throw ConfigError("Unknown server directive '" + currentToken().value + 

@@ -1,34 +1,7 @@
 NAME		=	webserv
 CXX			=	c++
 CXXFLAGS	=	-std=c++98 -Iincl -Wextra -Wall -Werror 
-SRCS_DIR	=	srcs/
-SRCS_FILES	=	main_test.cpp HttpRequest.cpp HttpResponse.cpp
-SRCS		=	$(addprefix $(SRCS_DIR), $(SRCS_FILES))
-OBJS		=	${SRCS:.cpp=.o}
 
-
-all: $(NAME)
-
-$(OBJS): %.o: %.cpp
-	@echo "Compiling $< to $@..."
-	@$(CXX) $(CXXFLAGS) -o $@ -c $<
-
-$(NAME): $(OBJS)
-	@$(CXX) $(OBJS) -o $(NAME)
-	@echo "Linking object files to create $(NAME)..."
-	@echo "'$(NAME)' executable successfully created\n"
-
-clean:
-	@echo "Cleaning object files..."
-	@rm -f $(OBJS)
-
-fclean: clean
-	@rm -f $(NAME)
-	@echo "Performed full clean"
-	
-re: fclean all
-
-.PHONY: all clean fclean re
 STANDARD ?= 0
 DEBUG ?= 0
 
@@ -46,10 +19,12 @@ endif
 
 EXTRA_FLAGS = $(DEBUG_FLAG) $(STANDARD_FLAG)
 
-NAME = webserver_config_parsing_test.out
+NAME_TEST = webserver_config_parsing_test.out
 
-CPP_COMPILER = c++
-CPP_FLAGS = -Wall -Wextra -Werror -Iincl $(EXTRA_FLAGS)
+SRCS_DIR	=	srcs/
+SRCS_FILES	=	main_test.cpp HttpRequest.cpp HttpResponse.cpp
+SRCS		=	$(addprefix $(SRCS_DIR), $(SRCS_FILES))
+OBJS		=	${SRCS:.cpp=.o}
 
 SOURCE_FILES = srcs/test.cpp \
 			srcs/ConfigParser.cpp \
@@ -77,18 +52,66 @@ OBJECT_FILES = $(patsubst %.cpp,%.o,$(SOURCE_FILES))
 
 all: $(NAME)
 
-$(NAME): $(OBJECT_FILES)
-	$(CPP_COMPILER) $(CPP_FLAGS) $(OBJECT_FILES) -o $(NAME)
+$(NAME): $(OBJS)
+	@$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
+	@echo "Linking object files to create $(NAME)..."
+	@echo "'$(NAME)' executable successfully created\n"
 
-%.o: %.cpp $(HEADER_FILES)
-	$(CPP_COMPILER) $(CPP_FLAGS) -c $< -o $@
+test: $(NAME_TEST)
+
+$(NAME_TEST): $(OBJECT_FILES)
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) $(OBJECT_FILES) -o $(NAME_TEST)
+
+srcs/main_test.o: srcs/main_test.cpp
+	@echo "Compiling $< to $@..."
+	@$(CXX) $(CXXFLAGS) -c $< -o $@
+
+srcs/HttpRequest.o: srcs/HttpRequest.cpp
+	@echo "Compiling $< to $@..."
+	@$(CXX) $(CXXFLAGS) -c $< -o $@
+
+srcs/HttpResponse.o: srcs/HttpResponse.cpp
+	@echo "Compiling $< to $@..."
+	@$(CXX) $(CXXFLAGS) -c $< -o $@
+
+srcs/test.o: srcs/test.cpp $(HEADER_FILES)
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
+
+srcs/ConfigParser.o: srcs/ConfigParser.cpp $(HEADER_FILES)
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
+
+srcs/Config.o: srcs/Config.cpp $(HEADER_FILES)
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
+
+srcs/Tokenizer.o: srcs/Tokenizer.cpp $(HEADER_FILES)
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
+
+srcs/utils.o: srcs/utils.cpp $(HEADER_FILES)
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
+
+srcs/ConfigParserError.o: srcs/ConfigParserError.cpp $(HEADER_FILES)
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
+
+srcs/Server.o: srcs/Server.cpp $(HEADER_FILES)
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
+
+srcs/Client.o: srcs/Client.cpp $(HEADER_FILES)
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
+
+srcs/ServerManager.o: srcs/ServerManager.cpp $(HEADER_FILES)
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
+
+srcs/LocationConfig.o: srcs/LocationConfig.cpp $(HEADER_FILES)
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJECT_FILES)
+	@echo "Cleaning object files..."
+	@rm -f $(OBJS) $(OBJECT_FILES)
 
 fclean: clean
-	rm -f $(NAME)
-
+	@rm -f $(NAME) $(NAME_TEST)
+	@echo "Performed full clean"
+	
 re: fclean all
 
-.PHONY: all clean fclean re
+.PHONY: all test clean fclean re

@@ -6,6 +6,7 @@
 # include "Config.hpp"
 # include "ConfigParserError.hpp"
 # include "Tokenizer.hpp"
+# include "Location.hpp"
 
 class ConfigParser
 {
@@ -23,7 +24,7 @@ class ConfigParser
 		
 		Config parseConfig();
 		ServerConfig parseServerBlock();
-		LocationConfig parseLocationBlock();
+		Location parseLocationBlock();
     	void parseServerDirective(ServerConfig& server);
 
 	public:
