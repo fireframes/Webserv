@@ -2,6 +2,7 @@
 #include <iostream>
 #include <unistd.h>
 #include <cstring>
+#include <cerrno>
 #include <arpa/inet.h>
 #include <sys/select.h>
 
@@ -29,7 +30,7 @@ void Server::init()
     if (setsockopt(_serverFd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
         throw std::runtime_error("setsockopt() failed");
 
-    memset(&_addr, 0, sizeof(_addr));
+    ft_memset(&_addr, 0, sizeof(_addr));
     _addr.sin_family = AF_INET;
     _addr.sin_addr.s_addr = INADDR_ANY;
     _addr.sin_port = htons(_port);
@@ -45,49 +46,6 @@ void Server::init()
 	std::cout << "Server's Root " << _root << "..." << std::endl;
 	std::cout << "Server's Index " << _index << "..." << std::endl;
 }
-
-// void Server::run()
-// {
-//     fd_set readfds;
-//     int maxFd;
-
-//     while (true)
-// 	{
-//         FD_ZERO(&readfds);
-//         FD_SET(_serverFd, &readfds);
-//         maxFd = _serverFd;
-
-//         for (size_t i = 0; i < _clients.size(); i++)
-// 		{
-//             FD_SET(_clients[i]->getFd(), &readfds);
-//             if (_clients[i]->getFd() > maxFd)
-//                 maxFd = _clients[i]->getFd();
-//         }
-
-//         int activity = select(maxFd + 1, &readfds, NULL, NULL, NULL);
-//         if (activity < 0)
-// 		{
-//             std::cerr << "select() error" << std::endl;
-//             continue;
-//         }
-
-//         if (FD_ISSET(_serverFd, &readfds))
-//             acceptClient();
-
-//         for (size_t i = 0; i < _clients.size(); )
-// 		{
-//             Client* client = _clients[i];
-//             if (FD_ISSET(client->getFd(), &readfds))
-// 			{
-//                 handleClient(client);
-//                 // handleClient will close + remove client if needed
-//                 // so don’t increment i if client was erased
-//                 continue;
-//             }
-//             i++;
-//         }
-//     }
-// }
 
 int Server::acceptClient()
 {
@@ -108,38 +66,10 @@ int Server::acceptClient()
 	return (newFd);
 }
 
-// int Server::handleClient(Client* client)
-// {
-//     char buffer[1024];
-//     memset(buffer, 0, sizeof(buffer));
-
-//     int bytesRead = recv(client->getFd(), buffer, sizeof(buffer) - 1, 0);
-//     if (bytesRead <= 0)
-// 	{
-//         std::cout << "Client disconnected (fd=" << client->getFd() << ")" << std::endl;
-//         closeClient(client);
-//         return (0);
-//     }
-
-//     client->appendData(std::string(buffer, bytesRead));
-
-//     // For now: just send Hello World
-//     std::string response =
-//         "HTTP/1.1 200 OK\r\n"
-//         "Content-Type: text/plain\r\n"
-//         "Content-Length: 12\r\n"
-//         "\r\n"
-//         "Hello World!";
-
-//     send(client->getFd(), response.c_str(), response.size(), 0);
-//     closeClient(client);
-// }
-
-
 int Server::handleClient(Client* client)
 {
     char buf[4096];
-    memset(buf, 0, sizeof(buf));
+    ft_memset(buf, 0, sizeof(buf));
 
     int fd = client->getFd();
     int n = recv(fd, buf, sizeof(buf), 0);
@@ -160,6 +90,7 @@ int Server::handleClient(Client* client)
         return (0);
     }
     client->appendData(std::string(buf, n));
+	// how to connect to HTTP?? 
     const std::string resp =
         "HTTP/1.1 200 OK\r\n"
         "Content-Type: text/plain\r\n"

@@ -6,6 +6,8 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include "Client.hpp"
+#include "utils.hpp"
+
 
 class Server
 {

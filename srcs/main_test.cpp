@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main_test.cpp                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
+/*   By: jchompoo <jchompoo@student.42bangkok.co    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/16 13:49:43 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/11/20 18:27:16 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2025/11/26 12:55:34 by jchompoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,7 +67,7 @@ int main() {
 	address.sin_family = AF_INET;
 	address.sin_addr.s_addr = INADDR_ANY;
 	address.sin_port = htons(PORT);
-	memset(address.sin_zero, '\0', sizeof(address.sin_zero));
+	ft_memset(address.sin_zero, '\0', sizeof(address.sin_zero));
 
 	if (bind(ssock_fd, (struct sockaddr *)&address, sizeof(address)) < 0) {
 		perror("Bind error");

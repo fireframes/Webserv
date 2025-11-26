@@ -34,5 +34,6 @@ bool ft_isalpha(char c);
 bool my_isalnum(char c);
 int ft_atoi(const std::string& str);
 std::string ft_to_string(int value);
+void	*ft_memset(void *s, int c, unsigned int n);
 
 #endif

@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   main.cpp                                           :+:      :+:    :+:   */
+/*   main_old.cpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
+/*   By: jchompoo <jchompoo@student.42bangkok.co    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/25 15:19:03 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/10/16 13:49:22 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2025/11/26 12:55:34 by jchompoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -129,7 +129,7 @@ int main(int argc, char **argv) {
 	address.sin_addr.s_addr = INADDR_ANY;
 	address.sin_port = htons(PORT);
 
-	memset(address.sin_zero, '\0', sizeof address.sin_zero);
+	ft_memset(address.sin_zero, '\0', sizeof address.sin_zero);
 
 	if (bind(ssock_fd, (struct sockaddr *)&address, sizeof(address)) < 0) {
 		perror("Bind error");

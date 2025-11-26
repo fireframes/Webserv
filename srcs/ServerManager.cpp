@@ -1,15 +1,32 @@
 #include "ServerManager.hpp"
 #include "ServerConfig.hpp"
 #include <iostream>
+#include <errno.h>
+#include <cstdio>
 
-ServerManager::ServerManager(std::vector<Server *>& servers) : size_(servers.size())
+ServerManager::ServerManager(Config& configs) : size_(configs.getSize())
 {
 #ifdef __linux__
 	epollFD_ = -1;
 #elif defined(__APPLE__) || defined(__MACH__)
 	kqueueFD_ = -1;
 #endif
-	servers_ = servers;
+	std::vector<ServerConfig>& config = configs.getServers();
+	for (size_t i = 0; i < size_; i++)
+		{
+			ServerConfig &sc = config[i];
+
+			Server	*serptr = new Server(sc.getHost(), sc.getPort(), sc.getRoot(), sc.getIndex());
+			try
+			{
+				serptr->init();
+			}
+			catch(const std::exception& e)
+			{
+				std::cerr << e.what() << '\n';
+			}
+			servers_.push_back(serptr);
+		}
 }
 
 ServerManager::~ServerManager()
@@ -44,19 +61,11 @@ void ServerManager::run()
 		throw std::runtime_error("epoll_create failed");
 
 	set_fd_cloexec(epollFD_);
-
-	for (size_t i = 0; i < size_; ++i)
-	{
-		int fd = servers_[i]->getFD();
-		std::cout << "fd = " << fd << std::endl;
-		std::cout << "port = " << servers_[i]->getPort() << std::endl;
-	}
-
 	for (size_t i = 0; i < size_; ++i)
 	{
 		int fd = servers_[i]->getFD();
 		struct epoll_event ev;
-		memset(&ev, 0, sizeof(ev));
+		ft_memset(&ev, 0, sizeof(ev));
 		ev.events = EPOLLIN;
 		ev.data.fd = fd;
 
@@ -94,7 +103,7 @@ void ServerManager::run()
 					if (clientFD != -1)
 					{
 						struct epoll_event cev;
-						memset(&cev, 0, sizeof(cev));
+						ft_memset(&cev, 0, sizeof(cev));
 						cev.events = EPOLLIN;
 						cev.data.fd = clientFD;
 						epoll_ctl(epollFD_, EPOLL_CTL_ADD, clientFD, &cev);

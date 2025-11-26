@@ -5,6 +5,7 @@
 # include <unistd.h>
 # include <cstring>
 # include <cerrno>
+# include <error.h>
 # include <stdexcept>
 # include <fcntl.h>
 # include <sys/types.h>
@@ -34,7 +35,7 @@ class ServerManager
 #endif
 
 	public:
-		ServerManager(std::vector<Server *>& servers_);
+		ServerManager(Config& config);
 		~ServerManager();
 
 		void run();
