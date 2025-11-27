@@ -35,7 +35,9 @@ SOURCE_FILES = srcs/test.cpp \
 			srcs/Server.cpp \
 			srcs/Client.cpp \
 			srcs/ServerManager.cpp\
-			srcs/LocationConfig.cpp
+			srcs/LocationConfig.cpp\
+			srcs/HttpRequest.cpp\
+			srcs/HttpResponse.cpp
 
 HEADER_FILES = incl/ConfigParser.hpp \
 			incl/Config.hpp \
@@ -46,7 +48,9 @@ HEADER_FILES = incl/ConfigParser.hpp \
 			incl/ServerConfig.hpp \
 			incl/Server.hpp \
 			incl/Client.hpp \
-			incl/ServerManager.hpp
+			incl/ServerManager.hpp\
+			incl/HttpRequest.hpp \
+			incl/HttpResponse.hpp
 
 OBJECT_FILES = $(patsubst %.cpp,%.o,$(SOURCE_FILES))
 

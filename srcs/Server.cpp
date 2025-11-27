@@ -6,7 +6,7 @@
 #include <arpa/inet.h>
 #include <sys/select.h>
 
-Server::Server(const std::string &host, int port, const std::string &root, const std::string &index) : _host(host), _port(port), _root(root), _index(index), _serverFd(-1) {}
+Server::Server(const std::string &host, int port, const std::string &root, const std::string &index, const ServerConfig& serverconfig) : _host(host), _port(port), _root(root), _index(index), _serverFd(-1), _serverconfig(serverconfig) {}
 
 Server::~Server()
 {
@@ -45,6 +45,9 @@ void Server::init()
 	std::cout << "Server's Host " << _host << "..." << std::endl;
 	std::cout << "Server's Root " << _root << "..." << std::endl;
 	std::cout << "Server's Index " << _index << "..." << std::endl;
+	_serverconfig.setErrorPage(404, "/404.html");
+	_serverconfig.setErrorPage(403, "/403.html");
+	_serverconfig.setErrorPage(500, "/500.html");
 }
 
 int Server::acceptClient()
@@ -68,7 +71,7 @@ int Server::acceptClient()
 
 int Server::handleClient(Client* client)
 {
-    char buf[4096];
+    char buf[300000];
     ft_memset(buf, 0, sizeof(buf));
 
     int fd = client->getFd();
@@ -90,14 +93,15 @@ int Server::handleClient(Client* client)
         return (0);
     }
     client->appendData(std::string(buf, n));
-	// how to connect to HTTP?? 
-    const std::string resp =
-        "HTTP/1.1 200 OK\r\n"
-        "Content-Type: text/plain\r\n"
-        "Content-Length: 12\r\n"
-        "\r\n"
-        "Hello World!";
+	std::cout << buf << std::endl;
+	HttpRequest request;
+	request.parseRequest(std::string(buf));
+	std::cout << buf << std::endl;
+	HttpResponse response(request);
+	response.setServer(_serverconfig);
+	response.buildResponse();
 
+	std::string resp = response.getResponse();
     send(fd, resp.c_str(), resp.size(), 0);
     closeClient(client);
     return (0);

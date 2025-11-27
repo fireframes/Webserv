@@ -16,7 +16,7 @@ ServerManager::ServerManager(Config& configs) : size_(configs.getSize())
 		{
 			ServerConfig &sc = config[i];
 
-			Server	*serptr = new Server(sc.getHost(), sc.getPort(), sc.getRoot(), sc.getIndex());
+			Server	*serptr = new Server(sc.getHost(), sc.getPort(), sc.getRoot(), sc.getIndex(), config[i]);
 			try
 			{
 				serptr->init();
