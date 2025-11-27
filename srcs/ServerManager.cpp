@@ -15,7 +15,6 @@ ServerManager::ServerManager(Config& configs) : size_(configs.getSize())
 	for (size_t i = 0; i < size_; i++)
 		{
 			ServerConfig &sc = config[i];
-
 			Server	*serptr = new Server(sc.getHost(), sc.getPort(), sc.getRoot(), sc.getIndex(), config[i]);
 			try
 			{
