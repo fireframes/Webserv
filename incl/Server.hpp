@@ -6,6 +6,11 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include "Client.hpp"
+#include "utils.hpp"
+#include "HttpRequest.hpp"
+#include "HttpResponse.hpp"
+#include "ServerConfig.hpp"
+
 
 class Server
 {
@@ -17,10 +22,11 @@ private:
 	int                 _serverFd;
     struct sockaddr_in  _addr;
     std::vector<Client*> _clients;
+	ServerConfig		_serverconfig;
 
 	
 	public:
-    Server(const std::string& host, int port, const std::string& root, const std::string &index);
+    Server(const std::string& host, int port, const std::string& root, const std::string &index, const ServerConfig& serverconfig);
     ~Server();
 	
     void init();

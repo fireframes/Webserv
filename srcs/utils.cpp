@@ -48,3 +48,18 @@ std::string ft_to_string(int value)
     oss << value;
     return oss.str();
 }
+
+void	*ft_memset(void *s, int c, unsigned int n)
+{
+	unsigned int	index;
+	char			*p;
+
+	index = 0;
+	p = (char *)s;
+	while (index < n)
+	{
+		*(p + index) = c;
+		index++;
+	}
+	return (s);
+}

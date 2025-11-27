@@ -53,7 +53,7 @@ int createAndSetupSocket(int port)
     address.sin_family = AF_INET;
     address.sin_addr.s_addr = INADDR_ANY;
     address.sin_port = htons(port);
-    memset(address.sin_zero, '\0', sizeof address.sin_zero);
+    ft_memset(address.sin_zero, '\0', sizeof address.sin_zero);
     if (bind(ssock_fd, (struct sockaddr *)&address, sizeof(address)) < 0)
 	{
         perror("Bind error");
@@ -145,78 +145,16 @@ int main(int argc, char **argv)
 	std::string http_response;
 	std::vector<ServerConfig> allServerConfig;
 	
-    // Default configuration file
     std::string config_file = "siege_with_locations.conf";
     if (argc > 1)
 	config_file = argv[1];
 	
     try
 	{
-		// Load and parse configuration
         config = loadConfiguration(config_file);
-		allServerConfig = config.getServers();
-		// for (size_t i = 0; i < allServerConfig.size(); i++)
-		// {
-		// 	std::cout << "\nServer " << i + 1 << ":" << std::endl;
-		// 	std::cout << "  Port: " << allServerConfig[i].getPort() << std::endl;
-		// 	std::cout << "  Host: " << allServerConfig[i].getHost() << std::endl;
-		// 	printErrorPages(allServerConfig[i]);
-		// 	std::cout << "\n  Locations:" << std::endl;
-		// 	const std::vector<LocationConfig>& locations = allServerConfig[i].getLocations();
-		// 	for (size_t j = 0; j < locations.size(); j++)
-		// 	{
-		// 		//printLocationConfig(locations[j]);
-		// 	}
-		// }
-
-		std::vector<ServerConfig>& configs = config.getServers();
-		std::vector<Server *> servers_;
-
-		for (size_t i = 0; i < config.getSize(); i++)
-		{
-			ServerConfig &sc = configs[i];
-
-			Server	*serptr = new Server(sc.getHost(), sc.getPort(), sc.getRoot(), sc.getIndex());
-			try
-			{
-				serptr->init();
-			}
-			catch(const std::exception& e)
-			{
-				std::cerr << e.what() << '\n';
-			}
-			servers_.push_back(serptr);
-		}
-		for (int i = 0; i < 3; ++i)
-		{
-			std::cout << "port = " << servers_[i]->getPort() << std::endl;
-		}
-		ServerManager server(servers_);
+		ServerManager server(config);
 		server.run();
-        
-        // Generate HTTP response
-        //http_response = generateHttpResponse(server_config);
-        
-        // Setup socket
-       	// int port = g_server_config.getPort();
-       	// int ssock_fd = createAndSetupSocket(port);
-        //printServerStatus(port);
-        
-        // Server variables
-        // int new_sock;
-        // struct sockaddr_in address;
-        // int addrlen = sizeof(address);
-        
-        // // Main server loop
-        // while (1)
-		// {
-        //     if ((new_sock = accept(ssock_fd, (struct sockaddr *)&address, (socklen_t *)&addrlen)) < 0)
-		// 	{
-        //         perror("Accept error");
-        //         exit(EXIT_FAILURE);
-        //     }
-        //     handleRequest(new_sock, g_http_response);
-        // }
+
     } catch (const ConfigError& e) {
         std::cerr << "Configuration Error on line " << e.getLine()
                   << ": " << e.getMessage() << std::endl;
