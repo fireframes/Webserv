@@ -22,50 +22,50 @@ Config loadConfiguration(const std::string& config_file)
     return (config);
 }
 
-std::string generateHttpResponse(const ServerConfig& server_config)
-{
-    std::string response_body = "<!DOCTYPE html>\n<html>\n<head>\n<title>Webserv Test</title>\n</head>\n<body>\n";
-    response_body += "<h1>Configuration Parser Test</h1>\n";
-    response_body += "<p><strong>Port:</strong> " + ft_to_string(server_config.getPort()) + "</p>\n";
-    response_body += "<p><strong>Root:</strong> " + server_config.getRoot() + "</p>\n";
-    response_body += "<p><strong>Index:</strong> " + server_config.getIndex() + "</p>\n";
-    response_body += "<p><strong>Host:</strong> " + server_config.getHost() + "</p>\n";
-    response_body += "<p style='color: green;'> Configuration parsing successful!</p>\n";
-    response_body += "</body>\n</html>\n";
-    std::string http_response = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: ";
-    http_response += ft_to_string(response_body.length());
-    http_response += "\r\n\r\n";
-    http_response += response_body;
-    return (http_response);
-}
+// std::string generateHttpResponse(const ServerConfig& server_config)
+// {
+//     std::string response_body = "<!DOCTYPE html>\n<html>\n<head>\n<title>Webserv Test</title>\n</head>\n<body>\n";
+//     response_body += "<h1>Configuration Parser Test</h1>\n";
+//     response_body += "<p><strong>Port:</strong> " + ft_to_string(server_config.getPort()) + "</p>\n";
+//     response_body += "<p><strong>Root:</strong> " + server_config.getRoot() + "</p>\n";
+//     response_body += "<p><strong>Index:</strong> " + server_config.getIndex() + "</p>\n";
+//     response_body += "<p><strong>Host:</strong> " + server_config.getHost() + "</p>\n";
+//     response_body += "<p style='color: green;'> Configuration parsing successful!</p>\n";
+//     response_body += "</body>\n</html>\n";
+//     std::string http_response = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: ";
+//     http_response += ft_to_string(response_body.length());
+//     http_response += "\r\n\r\n";
+//     http_response += response_body;
+//     return (http_response);
+// }
 
-int createAndSetupSocket(int port)
-{
-    int ssock_fd;
-    struct sockaddr_in address;
+// int createAndSetupSocket(int port)
+// {
+//     int ssock_fd;
+//     struct sockaddr_in address;
     
-    ssock_fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (!ssock_fd)
-	{
-        perror("Create socket error");
-        exit(EXIT_FAILURE);
-    }
-    address.sin_family = AF_INET;
-    address.sin_addr.s_addr = INADDR_ANY;
-    address.sin_port = htons(port);
-    ft_memset(address.sin_zero, '\0', sizeof address.sin_zero);
-    if (bind(ssock_fd, (struct sockaddr *)&address, sizeof(address)) < 0)
-	{
-        perror("Bind error");
-        exit(EXIT_FAILURE);
-    }
-    if (listen(ssock_fd, 10) < 0)
-	{
-        perror("Listen error");
-        exit(EXIT_FAILURE);
-    }
-    return (ssock_fd);
-}
+//     ssock_fd = socket(AF_INET, SOCK_STREAM, 0);
+//     if (!ssock_fd)
+// 	{
+//         perror("Create socket error");
+//         exit(EXIT_FAILURE);
+//     }
+//     address.sin_family = AF_INET;
+//     address.sin_addr.s_addr = INADDR_ANY;
+//     address.sin_port = htons(port);
+//     ft_memset(address.sin_zero, '\0', sizeof address.sin_zero);
+//     if (bind(ssock_fd, (struct sockaddr *)&address, sizeof(address)) < 0)
+// 	{
+//         perror("Bind error");
+//         exit(EXIT_FAILURE);
+//     }
+//     if (listen(ssock_fd, 10) < 0)
+// 	{
+//         perror("Listen error");
+//         exit(EXIT_FAILURE);
+//     }
+//     return (ssock_fd);
+// }
 
 void printServerStatus(int port)
 {
@@ -80,22 +80,22 @@ void printServerStatus(int port)
     std::cout << std::endl;
 }
 
-void handleRequest(int new_sock, const std::string& response)
-{
-    char buffer[30000] = {0};
-    long valread;
+// void handleRequest(int new_sock, const std::string& response)
+// {
+//     char buffer[30000] = {0};
+//     long valread;
     
-    valread = read(new_sock, buffer, 30000);
-    if (valread > 0)
-	{
-        std::string request(buffer);
-        size_t first_line_end = request.find('\n');
-        if (first_line_end != std::string::npos)
-            std::cout << "request: " << request.substr(0, first_line_end) << std::endl;
-    }
-    write(new_sock, response.c_str(), response.length());
-    close(new_sock);
-}
+//     valread = read(new_sock, buffer, 30000);
+//     if (valread > 0)
+// 	{
+//         std::string request(buffer);
+//         size_t first_line_end = request.find('\n');
+//         if (first_line_end != std::string::npos)
+//             std::cout << "request: " << request.substr(0, first_line_end) << std::endl;
+//     }
+//     write(new_sock, response.c_str(), response.length());
+//     close(new_sock);
+// }
 
 void printLocationConfig(const LocationConfig& loc)
 {
@@ -154,7 +154,6 @@ int main(int argc, char **argv)
         config = loadConfiguration(config_file);
 		ServerManager server(config);
 		server.run();
-
     } catch (const ConfigError& e) {
         std::cerr << "Configuration Error on line " << e.getLine()
                   << ": " << e.getMessage() << std::endl;
