@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ServerConfig.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jchompoo <jchompoo@student.42bangkok.co    +#+  +:+       +#+        */
+/*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/16 13:40:39 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/11/20 21:55:51 by jchompoo         ###   ########.fr       */
+/*   Updated: 2025/12/11 17:31:10 by mmaksimo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ public:
 	void setPort(int port) { port_ = port; }
 	void setHost(const std::string& host) { host_ = host; }
 	size_t getClientMaxBodySize() const { return _clientMaxBodySize; }
-	std::vector<Location> getLocations() const { return _locations; }
+	std::vector<Location>& getLocations() { return _locations; }
 	std::map<int, std::string> getErrorPages() const { return _errorPages; }
 
 	Location* getLocationKey(const std::string& key) {
@@ -64,6 +64,9 @@ public:
 };
 
 #endif
+
+
+
 #ifndef SERVERCONFIG_HPP
 # define SERVERCONFIG_HPP
 

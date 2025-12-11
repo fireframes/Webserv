@@ -6,7 +6,7 @@
 /*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/22 14:07:12 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/09/25 16:16:15 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2025/12/11 17:31:52 by mmaksimo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,10 @@ class HttpRequest {
 		std::string getHeader(const std::string& name) const;
 		const std::map<std::string, std::string>& getHeaders() const;
 		std::string getBody() const;
-		
+		std::string getPath() const;
+		std::string getQuery() const;
+		std::string getMethodStr() const;
+			
 		ParseResult getParseResult() const;
 		int getStatusCode() const;
 		
