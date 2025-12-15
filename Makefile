@@ -35,7 +35,6 @@ SOURCE_FILES = srcs/test.cpp \
 			srcs/Server.cpp \
 			srcs/Client.cpp \
 			srcs/ServerManager.cpp\
-			srcs/LocationConfig.cpp\
 			srcs/HttpRequest.cpp\
 			srcs/HttpResponse.cpp
 
@@ -44,7 +43,6 @@ HEADER_FILES = incl/ConfigParser.hpp \
 			incl/Tokenizer.hpp \
 			incl/utils.hpp \
 			incl/ConfigParserError.hpp \
-			incl/LocationConfig.hpp \
 			incl/ServerConfig.hpp \
 			incl/Server.hpp \
 			incl/Client.hpp \
@@ -54,7 +52,7 @@ HEADER_FILES = incl/ConfigParser.hpp \
 
 OBJECT_FILES = $(patsubst %.cpp,%.o,$(SOURCE_FILES))
 
-all: $(NAME)
+all: $(NAME_TEST)
 
 $(NAME): $(OBJS)
 	@$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
@@ -65,6 +63,7 @@ test: $(NAME_TEST)
 
 $(NAME_TEST): $(OBJECT_FILES)
 	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) $(OBJECT_FILES) -o $(NAME_TEST)
+
 
 srcs/main_test.o: srcs/main_test.cpp
 	@echo "Compiling $< to $@..."
@@ -105,8 +104,7 @@ srcs/Client.o: srcs/Client.cpp $(HEADER_FILES)
 srcs/ServerManager.o: srcs/ServerManager.cpp $(HEADER_FILES)
 	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
 
-srcs/LocationConfig.o: srcs/LocationConfig.cpp $(HEADER_FILES)
-	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -c $< -o $@
+
 
 clean:
 	@echo "Cleaning object files..."

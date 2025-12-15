@@ -325,6 +325,9 @@ void ConfigParser::parseServerDirective(ServerConfig& server)
     else if (currentToken().value == "location")
     {
         Location location = parseLocationBlock();
+        // If a location block didn't specify a root, inherit server root
+        if (location.getRootLocation().empty())
+            location.setRoot(server.getRoot());
         server.addLocation(location);
     }
     else

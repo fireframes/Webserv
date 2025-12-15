@@ -15,57 +15,56 @@ Config loadConfiguration(const std::string& config_file)
     Config config = parser.parseConfigFile(config_file);
     const std::vector<ServerConfig>& servers = config.getServers();
     if (servers.empty())
-	{
+    {
         std::cerr << "Error: No servers configured" << std::endl;
         exit(EXIT_FAILURE);
     }
+
+    std::cout << "Parsed " << servers.size() << " server(s):" << std::endl;
+    for (size_t i = 0; i < servers.size(); ++i)
+    {
+        const ServerConfig& srv = servers[i];
+        std::cout << " Server #" << i + 1 << ": port=" << srv.getPort()
+                  << ", host=" << srv.getHost() << ", root=" << srv.getRoot()
+                  << ", index=" << srv.getIndex() << std::endl;
+
+        const std::vector<Location>& locs = srv.getLocations();
+        if (!locs.empty())
+        {
+            std::cout << "  Locations:" << std::endl;
+            for (size_t j = 0; j < locs.size(); ++j)
+            {
+                const Location& L = locs[j];
+                std::cout << "   - path='" << L.getPath() << "' root='" << L.getRootLocation()
+                          << "' index='" << L.getIndexLocation() << "' autoindex='" << (L.getAutoindex() ? "on" : "off") << "'";
+
+                std::vector<bool> methods = L.getMethods();
+                if (methods.size() > 0)
+                {
+                    std::cout << " methods=[";
+                    const char* names[] = {"GET", "POST", "DELETE", "PUT", "HEAD"};
+                    bool first = true;
+                    for (size_t m = 0; m < methods.size() && m < 5; ++m)
+                    {
+                        if (methods[m])
+                        {
+                            if (!first) std::cout << ",";
+                            std::cout << names[m];
+                            first = false;
+                        }
+                    }
+                    std::cout << "]";
+                }
+                std::cout << std::endl;
+            }
+        }
+        else
+        {
+            std::cout << "  (no locations)\n";
+        }
+    }
     return (config);
 }
-
-// std::string generateHttpResponse(const ServerConfig& server_config)
-// {
-//     std::string response_body = "<!DOCTYPE html>\n<html>\n<head>\n<title>Webserv Test</title>\n</head>\n<body>\n";
-//     response_body += "<h1>Configuration Parser Test</h1>\n";
-//     response_body += "<p><strong>Port:</strong> " + ft_to_string(server_config.getPort()) + "</p>\n";
-//     response_body += "<p><strong>Root:</strong> " + server_config.getRoot() + "</p>\n";
-//     response_body += "<p><strong>Index:</strong> " + server_config.getIndex() + "</p>\n";
-//     response_body += "<p><strong>Host:</strong> " + server_config.getHost() + "</p>\n";
-//     response_body += "<p style='color: green;'> Configuration parsing successful!</p>\n";
-//     response_body += "</body>\n</html>\n";
-//     std::string http_response = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: ";
-//     http_response += ft_to_string(response_body.length());
-//     http_response += "\r\n\r\n";
-//     http_response += response_body;
-//     return (http_response);
-// }
-
-// int createAndSetupSocket(int port)
-// {
-//     int ssock_fd;
-//     struct sockaddr_in address;
-    
-//     ssock_fd = socket(AF_INET, SOCK_STREAM, 0);
-//     if (!ssock_fd)
-// 	{
-//         perror("Create socket error");
-//         exit(EXIT_FAILURE);
-//     }
-//     address.sin_family = AF_INET;
-//     address.sin_addr.s_addr = INADDR_ANY;
-//     address.sin_port = htons(port);
-//     ft_memset(address.sin_zero, '\0', sizeof address.sin_zero);
-//     if (bind(ssock_fd, (struct sockaddr *)&address, sizeof(address)) < 0)
-// 	{
-//         perror("Bind error");
-//         exit(EXIT_FAILURE);
-//     }
-//     if (listen(ssock_fd, 10) < 0)
-// 	{
-//         perror("Listen error");
-//         exit(EXIT_FAILURE);
-//     }
-//     return (ssock_fd);
-// }
 
 void printServerStatus(int port)
 {
@@ -80,39 +79,29 @@ void printServerStatus(int port)
     std::cout << std::endl;
 }
 
-// void handleRequest(int new_sock, const std::string& response)
-// {
-//     char buffer[30000] = {0};
-//     long valread;
-    
-//     valread = read(new_sock, buffer, 30000);
-//     if (valread > 0)
-// 	{
-//         std::string request(buffer);
-//         size_t first_line_end = request.find('\n');
-//         if (first_line_end != std::string::npos)
-//             std::cout << "request: " << request.substr(0, first_line_end) << std::endl;
-//     }
-//     write(new_sock, response.c_str(), response.length());
-//     close(new_sock);
-// }
-
-void printLocationConfig(const LocationConfig& loc)
+void printLocationConfig(const Location& loc)
 {
     std::cout << "  Location: " << loc.getPath() << std::endl;
-    std::cout << "    Root: " << loc.getRoot() << std::endl;
-    std::cout << "    Autoindex: " << (loc.isAutoindex() ? "on" : "off") << std::endl;
-    
-    const std::vector<std::string>& methods = loc.getAllowedMethods();
+    std::cout << "    Root: " << loc.getRootLocation() << std::endl;
+    std::cout << "    Autoindex: " << (loc.getAutoindex() ? "on" : "off") << std::endl;
+
+    std::vector<bool> methods = loc.getMethods();
     if (!methods.empty())
     {
         std::cout << "    Allowed methods: ";
-        for (size_t i = 0; i < methods.size(); i++)
+        const char* names[] = {"GET", "POST", "DELETE", "PUT", "HEAD"};
+        bool first = true;
+        for (size_t i = 0; i < methods.size() && i < 5; ++i)
         {
-            std::cout << methods[i];
-            if (i < methods.size() - 1)
-                std::cout << ", ";
+            if (methods[i])
+            {
+                if (!first) std::cout << ", ";
+                std::cout << names[i];
+                first = false;
+            }
         }
+        if (first) // none explicitly allowed -> treated as all
+            std::cout << "ALL";
         std::cout << std::endl;
     }
     else

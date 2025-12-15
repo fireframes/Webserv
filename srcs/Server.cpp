@@ -57,11 +57,11 @@ int Server::acceptClient()
     socklen_t addrlen = sizeof(clientAddr);
 
     newFd = accept(_serverFd, (struct sockaddr*)&clientAddr, &addrlen);
-    if (newFd < 0)
-	{
-        std::cerr << "accept() failed" << std::endl;
-        return (-1);
-    }
+    // if (newFd < 0)
+	// {
+    //     std::cerr << "accept() failed" << std::endl;
+    //     return (-1);
+    // }
 
     Client* newClient = new Client(newFd);
     _clients.push_back(newClient);
@@ -93,9 +93,9 @@ int Server::handleClient(Client* client)
         return (0);
     }
     client->appendData(std::string(buf, n));
-	std::cout << buf << std::endl;
 	HttpRequest request;
 	request.parseRequest(std::string(buf));
+	std::cout << buf << std::endl;
 	std::cout << buf << std::endl;
 	HttpResponse response(request);
 	response.setServer(_serverconfig);
