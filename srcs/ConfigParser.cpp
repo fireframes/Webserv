@@ -266,93 +266,96 @@ Location ConfigParser::parseLocationBlock()
 
 void ConfigParser::parseServerDirective(ServerConfig& server)
 {
-	if (currentToken().value == "listen")
-	{
-		nextToken();
-		int port = parseInt();
-		if (port <= 0 || port > 65535)
-			throw ConfigError("Port " + ft_to_string(port) + " is invalid (valid range: 1-65535)",
-							currentToken().line_number);
-
-		server.setPort(port);
-		expectToken(SEMICOLON);
-		nextToken();
-	}
-	else if (currentToken().value == "host")
-	{
-		nextToken();
-		std::string host = parseString();
-		if (host.empty())
-			throw ConfigError("Host directive requires a value (e.g., 127.0.0.1 or localhost)",
-							currentToken().line_number);
-		server.setHost(host);
-		expectToken(SEMICOLON);
-		nextToken();
-	}
-	else if (currentToken().value == "root")
-	{
-		nextToken();
-		std::string root = parseString();
-		if (root.empty())
-			throw ConfigError("Root directive requires a directory path (e.g., /var/www or docs/)",
-							currentToken().line_number);
-		server.setRoot(root);
-		expectToken(SEMICOLON);
-		nextToken();
-	}
-	else if (currentToken().value == "index")
-	{
-		nextToken();
-		std::string index = parseString();
-		if (index.empty())
-			throw ConfigError("Index directive requires a filename (e.g., index.html)",
-							currentToken().line_number);
-		server.setIndex(index);
-		expectToken(SEMICOLON);
-		nextToken();
-	}
-	else if (currentToken().value == "error_page")
-	{
-		nextToken();
-
-		std::vector<int> error_codes;
-		while (hasMoreTokens() && currentToken().type == NUMBER)
-		{
-			int code = parseInt();
-			if (code < 100 || code > 599)
-				throw ConfigError("Error code " + ft_to_string(code) + " is invalid (valid range: 100-599)",
-								currentToken().line_number);
-			error_codes.push_back(code);
-		}
-
-		if (error_codes.empty())
-			throw ConfigError("error_page directive requires at least one error code (e.g., 404, 500)",
-							currentToken().line_number);
-
-		std::string page_path = parseString();
-		if (page_path.empty())
-			throw ConfigError("error_page directive requires a file path (e.g., /errors/404.html)",
-							currentToken().line_number);
-
-		for (size_t i = 0; i < error_codes.size(); i++)
-		{
-			server.setErrorPage(error_codes[i], page_path);
-		}
-
-		expectToken(SEMICOLON);
-		nextToken();
-	}
-	else if (currentToken().value == "location")
-	{
-		Location location = parseLocationBlock();
-		server.addLocation(location);
-	}
-	else
-	{
-		throw ConfigError("Unknown server directive '" + currentToken().value +
-						 "'. Valid directives: listen, host, root, index, error_page, location",
-						 currentToken().line_number);
-	}
+    if (currentToken().value == "listen")
+    {
+        nextToken();
+        int port = parseInt();
+        if (port <= 0 || port > 65535)
+            throw ConfigError("Port " + ft_to_string(port) + " is invalid (valid range: 1-65535)", 
+                            currentToken().line_number);
+        
+        server.setPort(port);
+        expectToken(SEMICOLON);
+        nextToken();
+    }
+    else if (currentToken().value == "host")
+    {
+        nextToken();
+        std::string host = parseString();
+        if (host.empty())
+            throw ConfigError("Host directive requires a value (e.g., 127.0.0.1 or localhost)", 
+                            currentToken().line_number);
+        server.setHost(host);
+        expectToken(SEMICOLON);
+        nextToken();
+    }
+    else if (currentToken().value == "root")
+    {
+        nextToken();
+        std::string root = parseString();
+        if (root.empty())
+            throw ConfigError("Root directive requires a directory path (e.g., /var/www or docs/)", 
+                            currentToken().line_number);
+        server.setRoot(root);
+        expectToken(SEMICOLON);
+        nextToken();
+    }
+    else if (currentToken().value == "index")
+    {
+        nextToken();
+        std::string index = parseString();
+        if (index.empty())
+            throw ConfigError("Index directive requires a filename (e.g., index.html)", 
+                            currentToken().line_number);
+        server.setIndex(index);
+        expectToken(SEMICOLON);
+        nextToken();
+    }
+    else if (currentToken().value == "error_page")
+    {
+        nextToken();
+        
+        std::vector<int> error_codes;
+        while (hasMoreTokens() && currentToken().type == NUMBER)
+        {
+            int code = parseInt();
+            if (code < 100 || code > 599)
+                throw ConfigError("Error code " + ft_to_string(code) + " is invalid (valid range: 100-599)", 
+                                currentToken().line_number);
+            error_codes.push_back(code);
+        }
+        
+        if (error_codes.empty())
+            throw ConfigError("error_page directive requires at least one error code (e.g., 404, 500)", 
+                            currentToken().line_number);
+        
+        std::string page_path = parseString();
+        if (page_path.empty())
+            throw ConfigError("error_page directive requires a file path (e.g., /errors/404.html)", 
+                            currentToken().line_number);
+        
+        for (size_t i = 0; i < error_codes.size(); i++)
+        {
+            server.setErrorPage(error_codes[i], page_path);
+        }
+        
+        expectToken(SEMICOLON);
+        nextToken();
+    }
+    else if (currentToken().value == "location")
+    {
+        Location location = parseLocationBlock();
+        // If a location block didn't specify a root, inherit server root
+        if (location.getRootLocation().empty())
+            location.setRoot(server.getRoot());
+        server.addLocation(location);
+    }
+    else
+    {
+        throw ConfigError("Unknown server directive '" + currentToken().value + 
+                         "'. Valid directives: listen, host, root, index, error_page, location", 
+                         currentToken().line_number);
+    }
 }
 
 Config ConfigParser::parseConfigFile(const std::string& filename)

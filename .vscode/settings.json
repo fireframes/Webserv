@@ -52,5 +52,6 @@
 		"variant": "cpp",
 		"ctime": "cpp",
 		"fstream": "cpp"
-	}
+	},
+	"python-envs.pythonProjects": []
 }

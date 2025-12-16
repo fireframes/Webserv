@@ -57,11 +57,11 @@ int Server::acceptClient()
     socklen_t addrlen = sizeof(clientAddr);
 
     newFd = accept(_serverFd, (struct sockaddr*)&clientAddr, &addrlen);
-    if (newFd < 0)
-	{
-        std::cerr << "accept() failed" << std::endl;
-        return (-1);
-    }
+    // if (newFd < 0)
+	// {
+    //     std::cerr << "accept() failed" << std::endl;
+    //     return (-1);
+    // }
 
     Client* newClient = new Client(newFd);
     _clients.push_back(newClient);
