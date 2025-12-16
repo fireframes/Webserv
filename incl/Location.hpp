@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Location.hpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jchompoo <jchompoo@student.42bangkok.co    +#+  +:+       +#+        */
+/*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/20 21:54:31 by jchompoo          #+#    #+#             */
-/*   Updated: 2025/11/20 21:55:15 by jchompoo         ###   ########.fr       */
+/*   Updated: 2025/12/11 17:31:40 by mmaksimo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,7 @@ private:
 	bool _autoindex;
 	size_t _maxBodySize;
 	std::vector<std::string> _cgiExtensions;
+	std::vector<std::string> _cgiPaths;
 	bool _uploadEnable;
 	std::string _uploadStore;
 
@@ -49,6 +50,7 @@ public:
 	bool getAutoindex() const { return _autoindex; }
 	size_t getMaxBodySize() const { return _maxBodySize; }
 	std::vector<std::string> getCgiExtension() const { return _cgiExtensions; }
+	std::vector<std::string> getCgiPath() const { return _cgiPaths; }
 	bool getUploadEnable() const { return _uploadEnable; }
 	std::string getUploadStore() const { return _uploadStore; }
 
@@ -60,6 +62,11 @@ public:
 	void setAutoindex(bool autoindex) { _autoindex = autoindex; }
 	void setMaxBodySize(size_t size) { _maxBodySize = size; }
 	void setMethods(const std::vector<bool>& methods) { _methods = methods; }
+	void setCgiPath(const std::vector<std::string>& paths) { _cgiPaths = paths; }
+	
+	void addCgiPath(const std::string& path) { _cgiPaths.push_back(path); }
+	void addCgiExtension(const std::string& extension) { _cgiExtensions.push_back(extension); }
+
 	void setUploadEnable(bool enable) { _uploadEnable = enable; }
 	void setUploadStore(const std::string& store) { _uploadStore = store; }
 };

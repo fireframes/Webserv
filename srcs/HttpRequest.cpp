@@ -6,7 +6,7 @@
 /*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/22 14:21:05 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/09/25 16:21:35 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2025/12/11 17:26:18 by mmaksimo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -150,6 +150,7 @@ bool HttpRequest::parseHeaders(const std::vector<std::string>& lines, size_t sta
 		trim(key);
 		trim(value);
 		
+		std::transform(key.begin(), key.end(), key.begin(), ::tolower);
 		if (key.empty()) {
 			return false;
 		}
@@ -159,6 +160,7 @@ bool HttpRequest::parseHeaders(const std::vector<std::string>& lines, size_t sta
 	
 	return true;
 }
+
 
 bool HttpRequest::parseBody(const std::string& bodyData) {
 	if (hasTransferEncoding()) {
@@ -352,4 +354,24 @@ void HttpRequest::printDebug() const {
 	for (it = _headers.begin(); it != _headers.end(); ++it) {
 		std::cout << "  " << it->first << ": " << it->second << std::endl;
 	}
+}
+
+std::string HttpRequest::getPath() const {
+	size_t pos = _requestLine.requestTarget.find('?');
+	if (pos != std::string::npos) {
+		return _requestLine.requestTarget.substr(0, pos);
+	}
+	return _requestLine.requestTarget;
+}
+
+std::string HttpRequest::getQuery() const {
+	size_t pos = _requestLine.requestTarget.find('?');
+	if (pos != std::string::npos) {
+		return _requestLine.requestTarget.substr(pos + 1);
+	}
+	return "";
+}
+
+std::string HttpRequest::getMethodStr() const {
+	return _requestLine.method;
 }
