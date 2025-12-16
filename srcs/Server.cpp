@@ -96,7 +96,7 @@ int Server::handleClient(Client* client)
 	HttpRequest request;
 	request.parseRequest(std::string(buf));
 	std::cout << buf << std::endl;
-	std::cout << buf << std::endl;
+	std::cout << request.getRequestLine().requestTarget << std::endl;
 	HttpResponse response(request);
 	response.setServer(_serverconfig);
 	response.buildResponse();
