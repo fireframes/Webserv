@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ServerConfig.hpp                                   :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/10/16 13:40:39 by mmaksimo          #+#    #+#             */
+/*   Updated: 2025/12/11 17:31:10 by mmaksimo         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #ifndef SERVERCONFIG_HPP
 #define SERVERCONFIG_HPP
 
@@ -28,9 +40,11 @@ public:
 	std::string getIndex() const { return index_; }
 	int getPort() const { return port_; }
 	const std::string& getHost() const { return host_; }
-	size_t getClientMaxBodySize() const { return clientMaxBodySize_; }
-	std::vector<Location> getLocations() const { return locations_; }
-	std::map<int, std::string> getErrorPages() const { return errorPages_; }
+	void setPort(int port) { port_ = port; }
+	void setHost(const std::string& host) { host_ = host; }
+	size_t getClientMaxBodySize() const { return _clientMaxBodySize; }
+	std::vector<Location>& getLocations() { return _locations; }
+	std::map<int, std::string> getErrorPages() const { return _errorPages; }
 
 	// helper to find a location by path
 	Location* getLocationKey(const std::string& key) {

@@ -36,7 +36,8 @@ SOURCE_FILES = srcs/test.cpp \
 			srcs/Client.cpp \
 			srcs/ServerManager.cpp\
 			srcs/HttpRequest.cpp\
-			srcs/HttpResponse.cpp
+			srcs/HttpResponse.cpp \
+			srcs/CgiHandler.cpp
 
 HEADER_FILES = incl/ConfigParser.hpp \
 			incl/Config.hpp \
@@ -48,7 +49,9 @@ HEADER_FILES = incl/ConfigParser.hpp \
 			incl/Client.hpp \
 			incl/ServerManager.hpp\
 			incl/HttpRequest.hpp \
-			incl/HttpResponse.hpp
+			incl/HttpResponse.hpp \
+			incl/CgiHandler.hpp
+			
 
 OBJECT_FILES = $(patsubst %.cpp,%.o,$(SOURCE_FILES))
 
@@ -63,6 +66,7 @@ test: $(NAME_TEST)
 
 $(NAME_TEST): $(OBJECT_FILES)
 	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) $(OBJECT_FILES) -o $(NAME_TEST)
+	@echo "'$(NAME_TEST)' executable successfully created\n"
 
 
 srcs/main_test.o: srcs/main_test.cpp
