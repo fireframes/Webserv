@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ServerConfig.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jichompo <jichompo@student.42bangkok.co    +#+  +:+       +#+        */
+/*   By: jchompoo <jchompoo@student.42bangkok.co    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/16 13:40:39 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/12/16 15:25:53 by jichompo         ###   ########.fr       */
+/*   Updated: 2025/12/19 15:22:26 by jchompoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,6 +42,7 @@ public:
 	const std::string& getHost() const { return host_; }
 	size_t getClientMaxBodySize() const { return _clientMaxBodySize; }
 	std::vector<Location>& getLocations() { return _locations; }
+	const std::vector<Location>& getLocations() const { return _locations; }
 	std::map<int, std::string> getErrorPages() const { return _errorPages; }
 
 	// helper to find a location by path
