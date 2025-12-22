@@ -6,7 +6,7 @@
 /*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/06 18:54:09 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/11/20 18:52:23 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2025/12/23 01:21:16 by mmaksimo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -239,23 +239,108 @@ int HttpResponse::handleGetHead() {
 	return 0;
 }
 
+int HttpResponse::handleMultipart() {
+    std::string body = _request->getBody();
+    std::string boundary = getBoundry(); // Helper to extract boundary string
+
+    if (boundary.empty()) {
+        _statusCode = 400;
+        return 1;
+    }
+
+    // 1. Find the start of the first part
+    size_t start = body.find(boundary);
+    if (start == std::string::npos) {
+        _statusCode = 400;
+        return 1;
+    }
+
+    // 2. Look for filename inside the headers of this part
+    // Headers are between the boundary and the double CRLF (\r\n\r\n)
+    size_t filenamePos = body.find("filename=\"", start);
+    if (filenamePos == std::string::npos) {
+        _statusCode = 400;
+        return 1;
+    }
+    
+    filenamePos += 10; // Skip 'filename="'
+    size_t filenameEnd = body.find("\"", filenamePos);
+    std::string filename = body.substr(filenamePos, filenameEnd - filenamePos);
+
+    // 3. Find the actual content start (after headers + \r\n\r\n)
+    size_t contentStart = body.find("\r\n\r\n", filenameEnd);
+    if (contentStart == std::string::npos) {
+        _statusCode = 400;
+        return 1;
+    }
+    contentStart += 4; // Skip the \r\n\r\n
+
+    // 4. Find the content end (before the next boundary)
+    size_t contentEnd = body.find(boundary, contentStart);
+    if (contentEnd == std::string::npos) {
+        _statusCode = 400;
+        return 1;
+    }
+    
+    // The content actually ends at \r\n before the boundary
+    contentEnd -= 2; 
+
+    // 5. Construct full path (Directory + Filename)
+    // Ensure _targetFile ends with /
+    if (_targetFile[_targetFile.length()-1] != '/') {
+        _targetFile += "/";
+    }
+    std::string fullPath = _targetFile + filename;
+
+    // 6. Write the clean file
+    std::ofstream file(fullPath.c_str(), std::ios::binary);
+    if (file.fail()) {
+        _statusCode = 500;
+        return 1;
+    }
+
+    file.write(&body[contentStart], contentEnd - contentStart);
+    file.close();
+
+    _statusCode = 201;
+    _location = _request->getTarget() + filename; // Optional: return location of new file
+    return 0;
+}
+
+std::string HttpResponse::getBoundry() {
+    std::string type = _request->getHeader("Content-Type");
+    size_t pos = type.find("boundary=");
+    if (pos == std::string::npos) return "";
+    
+    // The browser sends "boundary=xyz", but in the body it appears as "--xyz"
+    return "--" + type.substr(pos + 9);
+}
+
 int HttpResponse::handlePost() {
-	if (fileExists(_targetFile)) {
-		_statusCode = 204;
-		return 0;
-	}
+    // 1. Check if this is a Multipart Upload
+    std::string contentType = _request->getHeader("Content-Type");
+    if (contentType.find("multipart/form-data") != std::string::npos) {
+        return handleMultipart();
+    }
 
-	std::ofstream file(_targetFile.c_str(), std::ios::binary);
-	if (file.fail()) {
-		_statusCode = 404;
-		return 1;
-	}
+    // 2. Standard POST (Raw body) - Only if targeting a specific file, not a folder
+    if (isDirectory(_targetFile)) {
+        _statusCode = 400; // Cannot write raw POST data to a directory
+        return 1;
+    }
 
-	file.write(_request->getBody().c_str(), _request->getBody().length());
-	file.close();
+    // Existing logic for raw POST...
+    std::ofstream file(_targetFile.c_str(), std::ios::binary);
+    if (file.fail()) {
+        _statusCode = 404;
+        return 1;
+    }
 
-	_statusCode = 201;
-	return 0;
+    file.write(_request->getBody().c_str(), _request->getBody().length());
+    file.close();
+
+    _statusCode = 201;
+    return 0;
 }
 
 int HttpResponse::handleDelete() {
