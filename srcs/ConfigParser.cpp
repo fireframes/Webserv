@@ -223,7 +223,7 @@ Location ConfigParser::parseLocationBlock()
 			expectToken(SEMICOLON);
 			nextToken();
 		}
-		// --- NEW CGI EXTENSION PARSING ---
+		// --- CGI EXTENSION PARSING ---
 		else if (currentToken().value == "cgi_extension")
 		{
 			nextToken();
@@ -237,7 +237,7 @@ Location ConfigParser::parseLocationBlock()
 			expectToken(SEMICOLON);
 			nextToken();
 		}
-		// --- NEW CGI PATH PARSING ---
+		// --- CGI PATH PARSING ---
 		else if (currentToken().value == "cgi_path")
 		{
 			nextToken();

@@ -104,6 +104,8 @@ int Server::handleClient(Client* client)
         // If just incomplete, return 1 to keep connection alive
         return 1;
     }
+    std::cout << "REQUEST DEBUG INFO" << std::endl;
+    request.printDebug();
 
     std::string path = request.getPath();
     
@@ -150,10 +152,8 @@ int Server::handleClient(Client* client)
     if (is_cgi) 
     {
         short err = 0;
-        // Construct full path: Root + (Path - LocationPath) OR Root + Path depending on config
-        // Simple mapping for now:
-        std::string full_path = matched_loc->getRootLocation() + path.substr(matched_loc->getPath().length());
-        
+        std::string full_path = matched_loc->getRootLocation() + path;
+        std::cout << "CGI request detected for " << full_path << std::endl;
         // Safety: Ensure matched_loc has a CGI path defined
         if (matched_loc->getCgiPath().empty()) {
              std::cerr << "Error: CGI request but no cgi_path defined in config." << std::endl;

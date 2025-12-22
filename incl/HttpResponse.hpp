@@ -6,7 +6,7 @@
 /*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/06 18:54:58 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/10/16 13:42:54 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2025/12/22 20:50:04 by mmaksimo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,6 +88,9 @@ class HttpResponse {
 		static std::string combinePaths(const std::string& p1, const std::string& p2);
 		static void trim(std::string& str);
 		static std::string toString(int n);
+
+		int handleMultipart();
+		std::string getBoundry();
 };
 
 #endif

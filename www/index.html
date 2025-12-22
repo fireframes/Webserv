@@ -202,6 +202,7 @@
             <a href="/static/test.txt">View Test File</a>
             <a href="/nonexistent">Test 404 Error</a>
             <button onclick="openUploadModal()">Upload Test</button>
+            <!-- <a href="/images/images.webp">Get the Cat!</a> -->
         </div>
 
         <p style="margin-top: 40px; text-align: center; color: #999; font-size: 0.9em;">
@@ -285,7 +286,10 @@
             this.style.background = '#f8f9fa';
             
             if (e.dataTransfer.files.length > 0) {
-                fileInput.files = e.dataTransfer.files;
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(e.dataTransfer.files[0]);
+                fileInput.files = dataTransfer.files;
+
                 fileName.textContent = e.dataTransfer.files[0].name;
                 fileInfo.classList.add('active');
                 uploadBtn.disabled = false;
