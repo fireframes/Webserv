@@ -165,6 +165,16 @@ Location ConfigParser::parseLocationBlock()
 			expectToken(SEMICOLON);
 			nextToken();
 		}
+		else if (currentToken().value == "alias")
+		{
+			nextToken();
+			std::string alias = parseString();
+			if (alias.empty())
+				throw ConfigError("Alias directive requires a path", currentToken().line_number);
+			location.setAlias(alias);
+			expectToken(SEMICOLON);
+			nextToken();
+		}
 		else if (currentToken().value == "index")
 		{
 			nextToken();
@@ -192,6 +202,47 @@ Location ConfigParser::parseLocationBlock()
 				throw ConfigError("Autoindex must be 'on', 'off', 'true', or 'false', not '" +
 								value + "'", currentToken().line_number);
 			location.setAutoindex(value == "on" || value == "true");
+			expectToken(SEMICOLON);
+			nextToken();
+		}
+		else if (currentToken().value == "return")
+		{
+			nextToken();
+			std::string return_path = parseString();
+			if (return_path.empty())
+				throw ConfigError("Return directive requires a URL path", currentToken().line_number);
+			location.setReturn(return_path);
+			expectToken(SEMICOLON);
+			nextToken();
+		}
+		else if (currentToken().value == "max_body_size")
+		{
+			nextToken();
+			int size = parseInt();
+			if (size < 0)
+				throw ConfigError("max_body_size must be a positive number", currentToken().line_number);
+			location.setMaxBodySize(static_cast<size_t>(size));
+			expectToken(SEMICOLON);
+			nextToken();
+		}
+		else if (currentToken().value == "upload_enable")
+		{
+			nextToken();
+			std::string value = parseString();
+			if (value != "on" && value != "off" && value != "true" && value != "false")
+				throw ConfigError("upload_enable must be 'on', 'off', 'true', or 'false', not '" +
+								value + "'", currentToken().line_number);
+			location.setUploadEnable(value == "on" || value == "true");
+			expectToken(SEMICOLON);
+			nextToken();
+		}
+		else if (currentToken().value == "upload_store")
+		{
+			nextToken();
+			std::string store_path = parseString();
+			if (store_path.empty())
+				throw ConfigError("upload_store directive requires a directory path", currentToken().line_number);
+			location.setUploadStore(store_path);
 			expectToken(SEMICOLON);
 			nextToken();
 		}
@@ -255,7 +306,8 @@ Location ConfigParser::parseLocationBlock()
 		else
 		{
 			throw ConfigError("Unknown location directive '" + currentToken().value +
-							"'. Valid: root, index, autoindex, allowed_methods, cgi_extension, cgi_path",
+							"'. Valid: root, alias, index, autoindex, return, max_body_size, "
+							"upload_enable, upload_store, allowed_methods, cgi_extension, cgi_path",
 							currentToken().line_number);
 		}
 	}
@@ -311,6 +363,17 @@ void ConfigParser::parseServerDirective(ServerConfig& server)
         expectToken(SEMICOLON);
         nextToken();
     }
+    else if (currentToken().value == "client_max_body_size")
+    {
+        nextToken();
+        int size = parseInt();
+        if (size < 0)
+            throw ConfigError("client_max_body_size must be a positive number", 
+                            currentToken().line_number);
+        server.setClientMaxBodySize(static_cast<size_t>(size));
+        expectToken(SEMICOLON);
+        nextToken();
+    }
     else if (currentToken().value == "error_page")
     {
         nextToken();
@@ -353,7 +416,7 @@ void ConfigParser::parseServerDirective(ServerConfig& server)
     else
     {
         throw ConfigError("Unknown server directive '" + currentToken().value + 
-                         "'. Valid directives: listen, host, root, index, error_page, location", 
+                         "'. Valid directives: listen, host, root, index, client_max_body_size, error_page, location", 
                          currentToken().line_number);
     }
 }
