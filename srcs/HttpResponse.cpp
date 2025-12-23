@@ -164,6 +164,7 @@ int HttpResponse::handleTarget() {
 			}
 		}
 	} else {
+		// No location matched - use server root
 		_targetFile = combinePaths(_server->getRoot(), _request->getTarget());
 
 		if (isDirectory(_targetFile)) {
@@ -175,7 +176,7 @@ int HttpResponse::handleTarget() {
 
 			_targetFile += _server->getIndex();
 			if (!fileExists(_targetFile)) {
-				_statusCode = 403;
+				_statusCode = 404;
 				return 1;
 			}
 
@@ -187,6 +188,12 @@ int HttpResponse::handleTarget() {
 				}
 				return 1;
 			}
+		}
+		
+		// Check if file exists when not a directory
+		if (!fileExists(_targetFile)) {
+			_statusCode = 404;
+			return 1;
 		}
 	}
 
@@ -224,6 +231,7 @@ bool HttpResponse::checkAllowedMethod(Location& location) {
 	if ((method == "GET" && methods.size() > 0 && !methods[0]) ||
 	    (method == "POST" && methods.size() > 1 && !methods[1]) ||
 	    (method == "DELETE" && methods.size() > 2 && !methods[2]) ||
+	    (method == "PUT" && methods.size() > 3 && !methods[3]) ||
 	    (method == "HEAD" && methods.size() > 4 && !methods[4])) {
 		_statusCode = 405;
 		return true;
@@ -241,58 +249,48 @@ int HttpResponse::handleGetHead() {
 
 int HttpResponse::handleMultipart() {
     std::string body = _request->getBody();
-    std::string boundary = getBoundry(); // Helper to extract boundary string
+    std::string boundary = getBoundry();
 
     if (boundary.empty()) {
         _statusCode = 400;
         return 1;
     }
 
-    // 1. Find the start of the first part
     size_t start = body.find(boundary);
     if (start == std::string::npos) {
         _statusCode = 400;
         return 1;
     }
 
-    // 2. Look for filename inside the headers of this part
-    // Headers are between the boundary and the double CRLF (\r\n\r\n)
     size_t filenamePos = body.find("filename=\"", start);
     if (filenamePos == std::string::npos) {
         _statusCode = 400;
         return 1;
     }
     
-    filenamePos += 10; // Skip 'filename="'
+    filenamePos += 10;
     size_t filenameEnd = body.find("\"", filenamePos);
     std::string filename = body.substr(filenamePos, filenameEnd - filenamePos);
 
-    // 3. Find the actual content start (after headers + \r\n\r\n)
     size_t contentStart = body.find("\r\n\r\n", filenameEnd);
     if (contentStart == std::string::npos) {
         _statusCode = 400;
         return 1;
     }
-    contentStart += 4; // Skip the \r\n\r\n
+    contentStart += 4;
 
-    // 4. Find the content end (before the next boundary)
     size_t contentEnd = body.find(boundary, contentStart);
     if (contentEnd == std::string::npos) {
         _statusCode = 400;
         return 1;
     }
-    
-    // The content actually ends at \r\n before the boundary
-    contentEnd -= 2; 
+    contentEnd -= 2;
 
-    // 5. Construct full path (Directory + Filename)
-    // Ensure _targetFile ends with /
     if (_targetFile[_targetFile.length()-1] != '/') {
         _targetFile += "/";
     }
     std::string fullPath = _targetFile + filename;
 
-    // 6. Write the clean file
     std::ofstream file(fullPath.c_str(), std::ios::binary);
     if (file.fail()) {
         _statusCode = 500;
@@ -303,7 +301,7 @@ int HttpResponse::handleMultipart() {
     file.close();
 
     _statusCode = 201;
-    _location = _request->getTarget() + filename; // Optional: return location of new file
+    _location = _request->getTarget() + filename;
     return 0;
 }
 
@@ -312,24 +310,20 @@ std::string HttpResponse::getBoundry() {
     size_t pos = type.find("boundary=");
     if (pos == std::string::npos) return "";
     
-    // The browser sends "boundary=xyz", but in the body it appears as "--xyz"
     return "--" + type.substr(pos + 9);
 }
 
 int HttpResponse::handlePost() {
-    // 1. Check if this is a Multipart Upload
     std::string contentType = _request->getHeader("Content-Type");
     if (contentType.find("multipart/form-data") != std::string::npos) {
         return handleMultipart();
     }
 
-    // 2. Standard POST (Raw body) - Only if targeting a specific file, not a folder
     if (isDirectory(_targetFile)) {
-        _statusCode = 400; // Cannot write raw POST data to a directory
+        _statusCode = 400;
         return 1;
     }
 
-    // Existing logic for raw POST...
     std::ofstream file(_targetFile.c_str(), std::ios::binary);
     if (file.fail()) {
         _statusCode = 404;
