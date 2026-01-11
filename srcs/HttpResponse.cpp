@@ -445,6 +445,9 @@ void HttpResponse::setHeaders() {
 }
 
 void HttpResponse::contentType() {
+	if (_statusCode == 204)
+		return;
+
 	_responseContent.append("Content-Type: ");
 	
 	if (_statusCode == 200 && _targetFile.rfind(".") != std::string::npos) {
@@ -463,6 +466,12 @@ void HttpResponse::contentType() {
 			_responseContent.append("image/jpeg");
 		} else if (ext == ".gif") {
 			_responseContent.append("image/gif");
+		} else if (ext == ".webp") {
+			_responseContent.append("image/webp");
+		} else if (ext == ".ico") {
+			_responseContent.append("image/x-icon");
+		} else if (ext == ".svg") {
+			_responseContent.append("image/svg+xml");
 		} else if (ext == ".txt") {
 			_responseContent.append("text/plain");
 		} else {
@@ -476,6 +485,8 @@ void HttpResponse::contentType() {
 }
 
 void HttpResponse::contentLength() {
+	if (_statusCode == 204)
+		return;
 	_responseContent.append("Content-Length: ");
 	_responseContent.append(toString(_responseBody.length()));
 	_responseContent.append("\r\n");

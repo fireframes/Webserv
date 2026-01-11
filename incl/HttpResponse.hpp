@@ -22,6 +22,7 @@
 #include <ctime>
 #include <sys/stat.h>
 #include <dirent.h>
+#include <cstdio>
 
 class ServerConfig;
 class Location;
@@ -41,6 +42,8 @@ class HttpResponse {
 
 		void setServer(ServerConfig& server);
 		void setRequest(HttpRequest& request);
+
+		static std::string statusCodeString(int code);
 
 	private:
 		HttpRequest* _request;
@@ -81,7 +84,6 @@ class HttpResponse {
 		void resolveTargetFile(Location& location);
 
 		std::string getErrorPage(int code);
-		std::string statusCodeString(int code);
 
 		static bool fileExists(const std::string& path);
 		static bool isDirectory(const std::string& path);

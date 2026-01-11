@@ -129,12 +129,14 @@ std::string HttpRequest::getQuery() const {
 std::string HttpRequest::getMethodStr() const { return _requestLine.method; }
 
 void HttpRequest::printDebug() const {
-    std::cout << "Parse Result: " << static_cast<int>(_parseResult) << " (HTTP " << getStatusCode() << ")" << std::endl;
-    std::cout << "Method: " << _requestLine.method << std::endl;
-    std::cout << "Target: " << _requestLine.requestTarget << std::endl;
+    std::cout << "=== HTTP REQUEST DEBUG ===" << std::endl;
+    std::cout << "Method:   " << _requestLine.method << std::endl;
+    std::cout << "Target:   " << _requestLine.requestTarget << std::endl;
+    std::cout << "Status:   " << getStatusCode() << std::endl;
     std::cout << "Headers:" << std::endl;
     std::map<std::string, std::string>::const_iterator it;
     for (it = _headers.begin(); it != _headers.end(); ++it) {
         std::cout << "  " << it->first << ": " << it->second << std::endl;
     }
+    std::cout << "==========================" << std::endl;
 }
