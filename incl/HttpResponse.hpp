@@ -90,7 +90,7 @@ class HttpResponse {
 		static std::string toString(int n);
 
 		int handleMultipart();
-		std::string getBoundry();
+		std::string getBoundary();
 };
 
 #endif

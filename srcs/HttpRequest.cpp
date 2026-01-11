@@ -86,7 +86,14 @@ ParseResult HttpRequest::parseRequest(const std::string& rawRequest) {
 }
 
 std::string HttpRequest::getMethod() const { return _requestLine.method; }
-std::string HttpRequest::getTarget() const { return _requestLine.requestTarget; }
+std::string HttpRequest::getTarget() const { 
+    std::string target = _requestLine.requestTarget;
+    size_t pos = target.find('?');
+    if (pos != std::string::npos)
+        return target.substr(0, pos);
+    return target;
+}
+std::string HttpRequest::getPath() const { return getTarget(); }
 std::string HttpRequest::getProtocol() const { return _requestLine.protocolVersion; }
 std::string HttpRequest::getBody() const { return _body; }
 ParseResult HttpRequest::getParseResult() const { return _parseResult; }
@@ -101,6 +108,25 @@ int HttpRequest::getStatusCode() const {
         default: return 400;
     }
 }
+
+std::string HttpRequest::getHeader(const std::string& key) const {
+    std::string lowerKey = key;
+    std::transform(lowerKey.begin(), lowerKey.end(), lowerKey.begin(), ::tolower);
+    if (_headers.count(lowerKey)) {
+        return _headers.at(lowerKey);
+    }
+    return "";
+}
+
+std::string HttpRequest::getQuery() const {
+    std::string target = _requestLine.requestTarget;
+    size_t pos = target.find('?');
+    if (pos != std::string::npos)
+        return target.substr(pos + 1);
+    return "";
+}
+
+std::string HttpRequest::getMethodStr() const { return _requestLine.method; }
 
 void HttpRequest::printDebug() const {
     std::cout << "Parse Result: " << static_cast<int>(_parseResult) << " (HTTP " << getStatusCode() << ")" << std::endl;
