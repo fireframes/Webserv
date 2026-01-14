@@ -7,6 +7,8 @@
 #include <unistd.h>
 #include <cstring>
 
+extern volatile sig_atomic_t g_running;
+
 ServerManager::ServerManager(Config& configs) : size_(configs.getSize())
 {
 	epollFD_ = -1;
@@ -29,6 +31,10 @@ ServerManager::ServerManager(Config& configs) : size_(configs.getSize())
 
 ServerManager::~ServerManager()
 {
+	for (size_t i = 0; i < servers_.size(); ++i)
+		delete servers_[i];
+
+	servers_.clear();
 	if (epollFD_ != -1)
 		close(epollFD_);
 }
@@ -68,7 +74,7 @@ void ServerManager::run()
 
 	struct epoll_event events[MAX_EVENTS];
 
-	while (1)
+	while (g_running)
 	{
 		int nfds = epoll_wait(epollFD_, events, MAX_EVENTS, -1);
 		if (nfds < 0) {

@@ -7,6 +7,15 @@
 #include <unistd.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <signal.h>
+
+volatile sig_atomic_t g_running = 1;
+
+void handleSignal(int signal)
+{
+	if (signal == SIGINT || signal == SIGTERM)
+		g_running = 0;
+}
 
 Config loadConfiguration(const std::string& config_file)
 {
@@ -135,8 +144,11 @@ int main(int argc, char **argv)
 	std::vector<ServerConfig> allServerConfig;
 	
     std::string config_file = "siege_with_locations.conf";
+	
     if (argc > 1)
-	config_file = argv[1];
+		config_file = argv[1];
+
+	signal(SIGINT, handleSignal);
 	
     try
 	{
