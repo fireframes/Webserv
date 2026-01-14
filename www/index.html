@@ -201,7 +201,7 @@
         <div class="links">
             <a href="/static/test.txt">View Test File</a>
             <a href="/nonexistent">Test 404 Error</a>
-            <button onclick="openUploadModal()">Upload Test</button>
+            <button onclick="openUploadModal()">Upload File</button>
             <!-- <a href="/images/images.webp">Get the Cat!</a> -->
         </div>
 
@@ -239,6 +239,7 @@
     <script>
         const modal = document.getElementById('uploadModal');
         const fileInput = document.getElementById('fileInput');
+        const uploadForm = document.getElementById('uploadForm');
         const fileInfo = document.getElementById('fileInfo');
         const fileName = document.getElementById('fileName');
         const uploadArea = document.querySelector('.upload-area');
@@ -294,6 +295,42 @@
                 fileInfo.classList.add('active');
                 uploadBtn.disabled = false;
             }
+        });
+
+        // Handle form submission to follow Location header
+        uploadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const originalText = uploadBtn.innerText;
+            
+            uploadBtn.disabled = true;
+            uploadBtn.innerText = 'Uploading...';
+
+            fetch(this.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    const location = response.headers.get('Location');
+                    if (location) {
+                        window.location.href = location;
+                        return;
+                    }
+                    window.location.reload();
+                } else {
+                    alert('Upload failed: ' + response.status);
+                    uploadBtn.disabled = false;
+                    uploadBtn.innerText = originalText;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Upload error');
+                uploadBtn.disabled = false;
+                uploadBtn.innerText = originalText;
+            });
         });
 
         // Close modal with Escape key

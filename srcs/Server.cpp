@@ -93,8 +93,8 @@ int Server::handleClient(Client* client)
         return 1;
     }
     
-    std::cout << "REQUEST DEBUG INFO" << std::endl;
-    request.printDebug();
+    // std::cout << "REQUEST DEBUG INFO" << std::endl;
+    // request.printDebug();
 
     std::string path = request.getPath();
     
@@ -174,6 +174,25 @@ int Server::handleClient(Client* client)
 
     std::string resp = response.getResponse();
     send(fd, resp.c_str(), resp.size(), 0);
+
+    // Concise Request Logging
+    std::string method = request.getMethod();
+    std::string target = request.getTarget();
+    int status = response.getStatusCode();
+    std::string statusStr = HttpResponse::statusCodeString(status);
+    
+    std::string color;
+    if (status >= 400)
+        color = "\033[1;31m";
+    else if (status >= 300)
+        color = "\033[1;33m";
+    else
+        color = "\033[1;32m";
+
+    std::string reset = "\033[0m";
+    
+    std::cout << "[" << method << "] " << target << " -> " << color << status << " " << statusStr << reset << std::endl;
+
     closeClient(client);
     return 0;
 }

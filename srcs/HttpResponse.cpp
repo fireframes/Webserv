@@ -137,30 +137,30 @@ int HttpResponse::handleTarget() {
 				return 1;
 			}
 
-			std::string indexFile = location->getIndexLocation();
-			if (indexFile.empty()) {
-				indexFile = _server->getIndex();
-			}
-			_targetFile += indexFile;
+			if (_request->getMethod() == "GET" || _request->getMethod() == "HEAD") {
+				std::string indexFile = location->getIndexLocation();
+				if (indexFile.empty()) {
+					indexFile = _server->getIndex();
+				}
+				std::string potentialTarget = _targetFile + indexFile;
 
-			if (!fileExists(_targetFile)) {
-				if (location->getAutoindex()) {
-					_targetFile.erase(_targetFile.find_last_of('/') + 1);
+				if (fileExists(potentialTarget)) {
+					_targetFile = potentialTarget;
+					if (isDirectory(_targetFile)) {
+						_statusCode = 301;
+						_location = combinePaths(_request->getTarget(), indexFile);
+						if (_location[_location.length() - 1] != '/') {
+							_location += '/';
+						}
+						return 1;
+					}
+				} else if (location->getAutoindex()) {
 					_autoIndex = true;
 					return 0;
 				} else {
 					_statusCode = 403;
 					return 1;
 				}
-			}
-
-			if (isDirectory(_targetFile)) {
-				_statusCode = 301;
-				_location = combinePaths(_request->getTarget(), indexFile);
-				if (_location[_location.length() - 1] != '/') {
-					_location += '/';
-				}
-				return 1;
 			}
 		}
 	} else {
@@ -249,7 +249,7 @@ int HttpResponse::handleGetHead() {
 
 int HttpResponse::handleMultipart() {
     std::string body = _request->getBody();
-    std::string boundary = getBoundry();
+    std::string boundary = getBoundary();
 
     if (boundary.empty()) {
         _statusCode = 400;
@@ -305,12 +305,17 @@ int HttpResponse::handleMultipart() {
     return 0;
 }
 
-std::string HttpResponse::getBoundry() {
+std::string HttpResponse::getBoundary() {
     std::string type = _request->getHeader("Content-Type");
     size_t pos = type.find("boundary=");
     if (pos == std::string::npos) return "";
     
-    return "--" + type.substr(pos + 9);
+    std::string boundary = type.substr(pos + 9);
+    size_t end = boundary.find(';');
+    if (end != std::string::npos) {
+        boundary = boundary.substr(0, end);
+    }
+    return "--" + boundary;
 }
 
 int HttpResponse::handlePost() {
@@ -343,12 +348,17 @@ int HttpResponse::handleDelete() {
 		return 1;
 	}
 
+	if (isDirectory(_targetFile)) {
+		_statusCode = 403;
+		return 1;
+	}
+
 	if (std::remove(_targetFile.c_str()) != 0) {
 		_statusCode = 500;
 		return 1;
 	}
 
-	_statusCode = 200;
+	_statusCode = 204;
 	return 0;
 }
 
@@ -435,6 +445,9 @@ void HttpResponse::setHeaders() {
 }
 
 void HttpResponse::contentType() {
+	if (_statusCode == 204)
+		return;
+
 	_responseContent.append("Content-Type: ");
 	
 	if (_statusCode == 200 && _targetFile.rfind(".") != std::string::npos) {
@@ -453,6 +466,12 @@ void HttpResponse::contentType() {
 			_responseContent.append("image/jpeg");
 		} else if (ext == ".gif") {
 			_responseContent.append("image/gif");
+		} else if (ext == ".webp") {
+			_responseContent.append("image/webp");
+		} else if (ext == ".ico") {
+			_responseContent.append("image/x-icon");
+		} else if (ext == ".svg") {
+			_responseContent.append("image/svg+xml");
 		} else if (ext == ".txt") {
 			_responseContent.append("text/plain");
 		} else {
@@ -466,6 +485,8 @@ void HttpResponse::contentType() {
 }
 
 void HttpResponse::contentLength() {
+	if (_statusCode == 204)
+		return;
 	_responseContent.append("Content-Length: ");
 	_responseContent.append(toString(_responseBody.length()));
 	_responseContent.append("\r\n");
