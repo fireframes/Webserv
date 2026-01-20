@@ -19,6 +19,7 @@ private:
 	int                 _port;
 	std::string 		_root;
 	std::string 		_index;
+	std::string 		_serverName;
 	int                 _serverFd;
     struct sockaddr_in  _addr;
     std::vector<Client*> _clients;
@@ -26,7 +27,7 @@ private:
 
 	
 	public:
-    Server(const std::string& host, int port, const std::string& root, const std::string &index, const ServerConfig& serverconfig);
+    Server(const std::string& host, int port, const std::string& root, const std::string &index, const std::string &server_name, const ServerConfig& serverconfig);
     ~Server();
 	
     void init();

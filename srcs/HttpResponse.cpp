@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   HttpResponse.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
+/*   By: jichompo <jichompo@student.42bangkok.co    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/06 18:54:09 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/12/23 01:21:16 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2026/01/20 15:28:20 by jichompo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -119,7 +119,7 @@ int HttpResponse::handleTarget() {
 			return 1;
 		}
 
-		if (_request->getBody().length() > location->getMaxBodySize()) {
+		if (_request->getBody().length() > location->getMaxBodySize(_server->getClientMaxBodySize())) {
 			_statusCode = 413;
 			return 1;
 		}
@@ -302,6 +302,7 @@ int HttpResponse::handleMultipart() {
 
     _statusCode = 201;
     _location = _request->getTarget() + filename;
+    _location.clear(); 
     return 0;
 }
 

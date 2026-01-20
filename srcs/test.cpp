@@ -110,7 +110,7 @@ void printLocationConfig(const Location& loc)
             }
         }
         if (first) // none explicitly allowed -> treated as all
-            std::cout << "ALL";
+            std::cout << "GET";
         std::cout << std::endl;
     }
     else

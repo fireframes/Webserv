@@ -215,7 +215,7 @@ Location ConfigParser::parseLocationBlock()
 			expectToken(SEMICOLON);
 			nextToken();
 		}
-		else if (currentToken().value == "max_body_size")
+		else if (currentToken().value == "client_max_body_size")
 		{
 			nextToken();
 			int size = parseInt();
@@ -253,7 +253,7 @@ Location ConfigParser::parseLocationBlock()
 				throw ConfigError("allowed_methods directive requires at least one HTTP method",
 								currentToken().line_number);
 
-			std::vector<bool> methods(5, false);
+			std::vector<bool> methods(3, false);
 
 			while (hasMoreTokens() && currentToken().type != SEMICOLON) {
 				std::string method = parseString();
@@ -266,11 +266,20 @@ Location ConfigParser::parseLocationBlock()
 				if (upper_method == "GET") methods[0] = true;
 				else if (upper_method == "POST") methods[1] = true;
 				else if (upper_method == "DELETE") methods[2] = true;
-				else if (upper_method == "PUT") methods[3] = true;
-				else if (upper_method == "HEAD") methods[4] = true;
 				else throw ConfigError("Invalid HTTP method '" + method + "'", currentToken().line_number);
 			}
 			location.setMethods(methods);
+			expectToken(SEMICOLON);
+			nextToken();
+		}
+		else if (currentToken().value == "deny")
+		{
+			nextToken();
+			if (currentToken().value != "all")
+				throw ConfigError("deny directive only supports 'all' currently", currentToken().line_number);
+			std::vector<bool> methods(3, false);
+			location.setMethods(methods);
+			nextToken();
 			expectToken(SEMICOLON);
 			nextToken();
 		}
@@ -370,7 +379,7 @@ void ConfigParser::parseServerDirective(ServerConfig& server)
         if (size < 0)
             throw ConfigError("client_max_body_size must be a positive number", 
                             currentToken().line_number);
-        server.setClientMaxBodySize(static_cast<size_t>(size));
+        server.setClientMaxBodySize(static_cast<size_t>(size)); // Use the parsed value instead of hardcoding
         expectToken(SEMICOLON);
         nextToken();
     }
@@ -405,6 +414,17 @@ void ConfigParser::parseServerDirective(ServerConfig& server)
         expectToken(SEMICOLON);
         nextToken();
     }
+	else if (currentToken().value == "server_name")
+	{
+		nextToken();
+		std::string server_name = parseString();
+        if (server_name.empty())
+            throw ConfigError("Server needs a name directive requires a filename (e.g., index.html)", 
+                            currentToken().line_number);
+        server.setServerName(server_name);
+		expectToken(SEMICOLON);
+		nextToken();
+	}
     else if (currentToken().value == "location")
     {
         Location location = parseLocationBlock();

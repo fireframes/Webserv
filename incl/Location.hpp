@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Location.hpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mmaksimo <mmaksimo@student.42.fr>          +#+  +:+       +#+        */
+/*   By: jichompo <jichompo@student.42bangkok.co    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/20 21:54:31 by jchompoo          #+#    #+#             */
-/*   Updated: 2025/12/11 17:31:40 by mmaksimo         ###   ########.fr       */
+/*   Updated: 2026/01/20 16:20:52 by jichompo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,7 +49,7 @@ public:
     std::string getReturn() const { return _returnPath; }
     std::vector<bool> getMethods() const { return _methods; }
     bool getAutoindex() const { return _autoindex; }
-    size_t getMaxBodySize() const { return _maxBodySize; }
+    size_t getMaxBodySize(size_t serverMaxBodySize) const { return _maxBodySize > 0 ? _maxBodySize : serverMaxBodySize; }
     std::vector<std::string> getCgiExtension() const { return _cgiExtensions; }
     std::vector<std::string> getCgiPath() const { return _cgiPaths; }
     bool getUploadEnable() const { return _uploadEnable; }
@@ -60,8 +60,6 @@ public:
         if (method == "GET") return _methods[0];
         if (method == "POST") return _methods[1];
         if (method == "DELETE") return _methods[2];
-        if (method == "PUT") return _methods[3];
-        if (method == "HEAD") return _methods[4];
         return false;
     }
 

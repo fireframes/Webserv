@@ -6,7 +6,7 @@
 #include <arpa/inet.h>
 #include <sys/select.h>
 
-Server::Server(const std::string &host, int port, const std::string &root, const std::string &index, const ServerConfig& serverconfig) : _host(host), _port(port), _root(root), _index(index), _serverFd(-1), _serverconfig(serverconfig) {}
+Server::Server(const std::string &host, int port, const std::string &root,const std::string &index, const std::string &server_name, const ServerConfig& serverconfig) : _host(host), _port(port), _root(root), _index(index), _serverName(server_name), _serverFd(-1), _serverconfig(serverconfig) {}
 
 Server::~Server()
 {
@@ -43,6 +43,7 @@ void Server::init()
 
     std::cout << "Server listening on port " << _port << "..." << std::endl;
 	std::cout << "Server's Host " << _host << "..." << std::endl;
+	std::cout << "Server's Name " << _serverName << "..." << std::endl;
 	std::cout << "Server's Root " << _root << "..." << std::endl;
 	std::cout << "Server's Index " << _index << "..." << std::endl;
 	_serverconfig.setErrorPage(404, "/404.html");

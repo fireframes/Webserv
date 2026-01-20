@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ServerConfig.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jchompoo <jchompoo@student.42bangkok.co    +#+  +:+       +#+        */
+/*   By: jichompo <jichompo@student.42bangkok.co    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/16 13:40:39 by mmaksimo          #+#    #+#             */
-/*   Updated: 2025/12/19 15:22:26 by jchompoo         ###   ########.fr       */
+/*   Updated: 2026/01/20 15:53:59 by jichompo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,13 +24,14 @@ private:
 	std::string host_;
 	std::string root_;
 	std::string index_;
+	std::string server_name_;
 	size_t _clientMaxBodySize;
 	std::vector<Location> _locations;
 	std::map<int, std::string> _errorPages;
 
 public:
 	ServerConfig()
-		: port_(80), host_("localhost"), root_("./www"), index_("index.html"), _clientMaxBodySize(1048576)
+		: port_(80), host_("localhost"), root_("./www"), index_("index.html"), _clientMaxBodySize(10000000)
 	{
 		// No implicit default `Location` here; locations should come from parsed config
 	}
@@ -63,6 +64,8 @@ public:
 	void setClientMaxBodySize(size_t size) { _clientMaxBodySize = size; }
 	void addLocation(const Location& location) { _locations.push_back(location); }
 	void setErrorPage(int code, const std::string& path) { _errorPages[code] = path; }
+	void setServerName(const std::string& name) { server_name_ = name; }
+	std::string getServerName() const { return server_name_; }
 };
 
 #endif // SERVERCONFIG_HPP
