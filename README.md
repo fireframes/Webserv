@@ -22,4 +22,4 @@ examples, feature list, technical choices, etc.).
 TODO: 
 - default methods -> if none is specified, it should be GET only. 
 - add deny all (for forbidden)
-- server name 
+- ~~server name~~
