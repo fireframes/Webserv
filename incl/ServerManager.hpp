@@ -19,7 +19,6 @@ class ServerManager
 {
 	private:
 		std::vector<Server *> servers_;
-		const size_t size_;
 		int epollFD_;
 
 	public:

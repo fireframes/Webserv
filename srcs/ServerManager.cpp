@@ -9,23 +9,33 @@
 
 extern volatile sig_atomic_t g_running;
 
-ServerManager::ServerManager(Config& configs) : size_(configs.getSize())
+ServerManager::ServerManager(Config& configs)
 {
 	epollFD_ = -1;
 	std::vector<ServerConfig>& config = configs.getServers();
-	for (size_t i = 0; i < size_; i++)
+    std::map<int, Server*> port_map;
+
+	for (size_t i = 0; i < configs.getSize(); i++)
 	{
 		ServerConfig &sc = config[i];
-		Server  *serptr = new Server(sc.getHost(), sc.getPort(), sc.getRoot(), sc.getIndex(), sc.getServerName(), config[i]);
-		try
-		{
-			serptr->init();
-		}
-		catch(const std::exception& e)
-		{
-			std::cerr << e.what() << '\n';
-		}
-		servers_.push_back(serptr);
+        int port = sc.getPort();
+
+        if (port_map.find(port) != port_map.end()) {
+            port_map[port]->addServerConfig(sc);
+        }
+        else {
+            Server  *serptr = new Server(sc.getHost(), sc.getPort(), sc.getRoot(), sc.getIndex(), sc.getServerName(), config[i]);
+            try
+            {
+                serptr->init();
+            }
+            catch(const std::exception& e)
+            {
+                std::cerr << e.what() << '\n';
+            }
+            servers_.push_back(serptr);
+            port_map[port] = serptr;
+        }
 	}
 }
 
@@ -60,7 +70,7 @@ void ServerManager::run()
 	set_fd_cloexec(epollFD_);
 	
 	// 2. Register Server Listen Sockets
-	for (size_t i = 0; i < size_; ++i)
+	for (size_t i = 0; i < servers_.size(); ++i)
 	{
 		int fd = servers_[i]->getFD();
 		struct epoll_event ev;
@@ -92,7 +102,7 @@ void ServerManager::run()
 			// CASE 1: NEW CONNECTION (Server Socket)
 			// ==========================================================
 			int serverSocket = 0;
-			for (size_t s = 0; s < size_; ++s) {
+			for (size_t s = 0; s < servers_.size(); ++s) {
 				if (fd == servers_[s]->getFD()) {
 					int clientFD = servers_[s]->acceptClient();
 					if (clientFD != -1) {
@@ -113,7 +123,7 @@ void ServerManager::run()
 			// ==========================================================
 			bool eventHandled = false;
 			
-			for (size_t s = 0; s < size_; ++s)
+			for (size_t s = 0; s < servers_.size(); ++s)
 			{
 				Server* srv = servers_[s];
 				std::vector<Client*>& clients = srv->getClients();

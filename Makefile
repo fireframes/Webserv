@@ -19,14 +19,14 @@ endif
 
 EXTRA_FLAGS = $(DEBUG_FLAG) $(STANDARD_FLAG)
 
-NAME_TEST = webserver_config_parsing_test.out
+NAME_TEST	=	webserv_test
 
 SRCS_DIR	=	srcs/
-SRCS_FILES	=	main_test.cpp HttpRequest.cpp HttpResponse.cpp
+SRCS_FILES	=	main.cpp HttpRequest.cpp HttpResponse.cpp
 SRCS		=	$(addprefix $(SRCS_DIR), $(SRCS_FILES))
 OBJS		=	${SRCS:.cpp=.o}
 
-SOURCE_FILES = srcs/test.cpp \
+SOURCE_FILES = srcs/main.cpp \
 			srcs/ConfigParser.cpp \
 			srcs/Config.cpp \
 			srcs/Tokenizer.cpp \
@@ -55,10 +55,10 @@ HEADER_FILES = incl/ConfigParser.hpp \
 
 OBJECT_FILES = $(patsubst %.cpp,%.o,$(SOURCE_FILES))
 
-all: $(NAME_TEST)
+all: $(NAME)
 
-$(NAME): $(OBJS)
-	@$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
+$(NAME): $(OBJECT_FILES)
+	@$(CXX) $(CXXFLAGS) $(OBJECT_FILES) -o $(NAME)
 	@echo "Linking object files to create $(NAME)..."
 	@echo "'$(NAME)' executable successfully created\n"
 
@@ -69,7 +69,7 @@ $(NAME_TEST): $(OBJECT_FILES)
 	@echo "'$(NAME_TEST)' executable successfully created\n"
 
 
-srcs/main_test.o: srcs/main_test.cpp
+srcs/main.o: srcs/main.cpp
 	@echo "Compiling $< to $@..."
 	@$(CXX) $(CXXFLAGS) -c $< -o $@
 

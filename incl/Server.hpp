@@ -15,15 +15,16 @@
 class Server
 {
 private:
-	std::string 		_host;
-	int                 _port;
-	std::string 		_root;
-	std::string 		_index;
-	std::string 		_serverName;
-	int                 _serverFd;
-    struct sockaddr_in  _addr;
-    std::vector<Client*> _clients;
-	ServerConfig		_serverconfig;
+	std::string 				_host;
+	int                 		_port;
+	std::string 				_root;
+	std::string 				_index;
+	std::string 				_serverName;
+	int                 		_serverFd;
+    struct sockaddr_in  		_addr;
+    std::vector<Client*>		 _clients;
+	ServerConfig				_serverconfig;
+	std::vector<ServerConfig>	_virtual_servers;
 
 	
 	public:
@@ -31,6 +32,7 @@ private:
     ~Server();
 	
     void init();
+    void addServerConfig(const ServerConfig& config);
 	int getFD();
     int acceptClient();
     int handleClient(Client* client);

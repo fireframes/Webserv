@@ -1,9 +1,5 @@
 #!/bin/bash
 
-# 1. Essential: Print the HTTP Header
-# echo -en "Content-type: text/html\r\n\r\n"
-
-# 2. Print simple output
 echo "<!DOCTYPE html>
 <html lang="en">
 <head>

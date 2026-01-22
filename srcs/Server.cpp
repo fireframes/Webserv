@@ -6,7 +6,15 @@
 #include <arpa/inet.h>
 #include <sys/select.h>
 
-Server::Server(const std::string &host, int port, const std::string &root,const std::string &index, const std::string &server_name, const ServerConfig& serverconfig) : _host(host), _port(port), _root(root), _index(index), _serverName(server_name), _serverFd(-1), _serverconfig(serverconfig) {}
+Server::Server(const std::string &host, int port, const std::string &root,const std::string &index, const std::string &server_name, const ServerConfig& serverconfig) : _host(host), _port(port), _root(root), _index(index), _serverName(server_name), _serverFd(-1), _serverconfig(serverconfig) 
+{
+    _virtual_servers.push_back(_serverconfig);
+}
+
+void Server::addServerConfig(const ServerConfig& config)
+{
+    _virtual_servers.push_back(config);
+}
 
 Server::~Server()
 {
@@ -99,8 +107,24 @@ int Server::handleClient(Client* client)
 
     std::string path = request.getPath();
     
+    // --- 0. SELECT SERVER CONFIG ---
+    ServerConfig* match_config = &_serverconfig;
+    std::string host_header = request.getHeader("Host");
+    if (!host_header.empty()) {
+        size_t colon_pos = host_header.find(':');
+        if (colon_pos != std::string::npos) {
+            host_header = host_header.substr(0, colon_pos);
+        }
+        for (size_t i = 0; i < _virtual_servers.size(); ++i) {
+             if (_virtual_servers[i].getServerName() == host_header) {
+                 match_config = &_virtual_servers[i];
+                 break;
+             }
+        }
+    }
+
     // --- 1. FIND MATCHING LOCATION ---
-    std::vector<Location>& locations = _serverconfig.getLocations();
+    std::vector<Location>& locations = match_config->getLocations();
     Location* matched_loc = NULL;
     size_t best_match_len = 0;
 
@@ -170,7 +194,7 @@ int Server::handleClient(Client* client)
     // --- 3. STATIC FILE HANDLING (handles both matched and unmatched locations) ---
     // If no location matched, HttpResponse will handle it and return 404
     HttpResponse response(request);
-    response.setServer(_serverconfig);
+    response.setServer(*match_config);
     response.buildResponse();
 
     std::string resp = response.getResponse();

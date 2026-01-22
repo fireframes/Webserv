@@ -36,7 +36,7 @@ void CgiHandler::setupEnv(HttpRequest& request, std::vector<Location>::iterator 
 	if (loc_settings->getCgiPath().empty()) {
 		// This should have been caught in Server::handleClient, but double check here
 		std::cerr << "[CgiHandler] Error: No CGI interpreter path defined in location." << std::endl;
-		// You might throw an exception here or set a safe default
+		// Might throw an exception here or set a safe default
 		return; 
 	}
 
@@ -62,6 +62,8 @@ void CgiHandler::setupEnv(HttpRequest& request, std::vector<Location>::iterator 
 	
 	// 2. Use the correct interpreter path based on the index
 	std::string bin_path = paths[ext_index];
+
+    _request_body = request.getBody();
 	
 	_cgi_env_map["AUTH_TYPE"]         = "Basic";
 	_cgi_env_map["CONTENT_LENGTH"]    = request.getHeader("content-length");
@@ -156,6 +158,10 @@ void CgiHandler::runCgi(short &err_flag) {
 
 	close(input_fd[0]);
 	close(output_fd[1]);
+
+    if (!_request_body.empty()) {
+        write(input_fd[1], _request_body.c_str(), _request_body.length());
+    }
 	close(input_fd[1]);
 
 	if (fcntl(output_fd[0], F_SETFL, O_NONBLOCK) == -1) {

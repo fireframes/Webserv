@@ -32,6 +32,7 @@ private:
 	pid_t		_child_pid;
 	int			_status_code;
 	std::string	_script_path;
+	std::string _request_body;
 
 	// Internal helpers
 	int convertHex(const std::string& hex);
