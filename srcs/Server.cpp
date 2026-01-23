@@ -171,21 +171,30 @@ int Server::handleClient(Client* client)
                 // Fall through to static handling which will return 500
             } else {
                 std::string script_path = full_path;
-                std::cout << "Attempting to execute CGI script at: " << script_path << std::endl;
-                CgiHandler* cgi = new CgiHandler(script_path);
                 
-                // Convert pointer back to iterator for setupEnv
-                std::vector<Location>::iterator it = locations.begin();
-                std::advance(it, matched_loc - &locations[0]);
-                cgi->setupEnv(request, it);
-                cgi->runCgi(err);
-
-                if (err != 0) {
-                    delete cgi;
-                    // Fall through to static handling which will return 500
+                // Check if CGI script file exists
+                std::ifstream script_file(script_path.c_str());
+                if (!script_file.good()) {
+                    std::cerr << "CGI script not found: " << script_path << std::endl;
+                    // Fall through to static handling which will return 404
                 } else {
-                    client->setCgiHandler(cgi);
-                    return 2; // Signal ServerManager to handle CGI pipes
+                    script_file.close();
+                    std::cout << "Attempting to execute CGI script at: " << script_path << std::endl;
+                    CgiHandler* cgi = new CgiHandler(script_path);
+                
+                    // Convert pointer back to iterator for setupEnv
+                    std::vector<Location>::iterator it = locations.begin();
+                    std::advance(it, matched_loc - &locations[0]);
+                    cgi->setupEnv(request, it);
+                    cgi->runCgi(err);
+
+                    if (err != 0) {
+                        delete cgi;
+                        // Fall through to static handling which will return 500
+                    } else {
+                        client->setCgiHandler(cgi);
+                        return 2; // Signal ServerManager to handle CGI pipes
+                    }
                 }
             }
         }
@@ -198,8 +207,10 @@ int Server::handleClient(Client* client)
     response.buildResponse();
 
     std::string resp = response.getResponse();
-    send(fd, resp.c_str(), resp.size(), 0);
-
+    
+    // BUFFERING THE RESPONSE
+    client->appendResponse(resp);
+    
     // Concise Request Logging
     std::string method = request.getMethod();
     std::string target = request.getTarget();
@@ -218,8 +229,46 @@ int Server::handleClient(Client* client)
     
     std::cout << "[" << method << "] " << target << " -> " << color << status << " " << statusStr << reset << std::endl;
 
-    closeClient(client);
-    return 0;
+    // Signal to ServerManager that we want to WRITE now (return 3)
+    // We do NOT close the client here anymore, unless it's an error.
+    // The client will be closed after writing is done (or keep-alive).
+    // For now, let's assume close-after-write for simplicity in this refactor step, 
+    // but the actual closing happens in handleWrite when buffer is empty.
+    
+    return 3; 
+}
+
+int Server::handleWrite(Client* client)
+{
+    std::string& buffer = client->getResponseBuffer();
+    if (buffer.empty()) {
+        return 0; // Nothing to write
+    }
+
+    ssize_t bytes_sent = send(client->getFd(), buffer.c_str(), buffer.size(), 0);
+
+    if (bytes_sent < 0) {
+        if (errno == EAGAIN || errno == EWOULDBLOCK) {
+            return 1; // Try again later
+        }
+        std::cerr << "send() failed: " << strerror(errno) << std::endl;
+        closeClient(client);
+        return 0; // Error / Closed
+    }
+
+    if (bytes_sent > 0) {
+        // Remove sent bytes from buffer
+        buffer.erase(0, bytes_sent);
+    }
+
+    if (buffer.empty()) {
+        // Done writing response
+        // TODO: Handle keep-alive here if supported. For now, close as per original logic.
+        closeClient(client);
+        return 0; // Done / Closed
+    }
+
+    return 1; // Still have data to write
 }
 
 void Server::closeClient(Client* client)

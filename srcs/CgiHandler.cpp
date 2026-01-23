@@ -87,7 +87,11 @@ void CgiHandler::setupEnv(HttpRequest& request, std::vector<Location>::iterator 
 	
 	_exec_args = (char **)malloc(sizeof(char *) * 3);
 	_exec_args[0] = strdup(bin_path.c_str());
-	_exec_args[1] = strdup(_script_path.c_str());
+    
+    // Since we chdir() to the script directory, we should pass just the filename
+    std::string script_name = _script_path.substr(_script_path.find_last_of('/') + 1);
+	_exec_args[1] = strdup(script_name.c_str());
+    
 	_exec_args[2] = NULL;
 }
 
@@ -132,6 +136,13 @@ void CgiHandler::runCgi(short &err_flag) {
 		close(output_fd[0]);
 		close(output_fd[1]);
 
+		// Change directory to the script's location for relative path access
+		std::string script_dir = _script_path.substr(0, _script_path.find_last_of('/'));
+		if (chdir(script_dir.c_str()) == -1) {
+			std::cerr << "[CgiHandler] chdir failed" << std::endl;
+			exit(1);
+		}
+
 		execve(_exec_args[0], _exec_args, _env_array);
 
 		std::cerr << "[CgiHandler] EXECVE FAILED: " << strerror(errno) << std::endl;
@@ -160,7 +171,9 @@ void CgiHandler::runCgi(short &err_flag) {
 	close(output_fd[1]);
 
     if (!_request_body.empty()) {
-        write(input_fd[1], _request_body.c_str(), _request_body.length());
+        if (write(input_fd[1], _request_body.c_str(), _request_body.length()) == -1) {
+			std::cerr << "[CgiHandler] Error: Failed to write to CGI input pipe" << std::endl;
+		}
     }
 	close(input_fd[1]);
 

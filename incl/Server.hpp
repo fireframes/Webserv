@@ -36,6 +36,7 @@ private:
 	int getFD();
     int acceptClient();
     int handleClient(Client* client);
+    int handleWrite(Client* client);
     void closeClient(Client* client);
 	int getPort();
 
