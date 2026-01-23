@@ -148,6 +148,7 @@ void ServerManager::run()
 						}
 						
 						// Handle Incoming Data
+						// Handle Incoming Data
 						if (e & EPOLLIN) {
 							int alive = srv->handleClient(client);
 							
@@ -173,7 +174,25 @@ void ServerManager::run()
 									std::cout << "[Epoll] CGI started. Pipe: " << pipe_fd << " (Client paused)" << std::endl;
 								}
 							}
+                            else if (alive == 3) {
+                                // Response Ready - Switch to monitoring EPOLLOUT
+                                struct epoll_event ev;
+                                ft_memset(&ev, 0, sizeof(ev));
+                                ev.events = EPOLLIN | EPOLLOUT | EPOLLHUP | EPOLLRDHUP;
+                                ev.data.fd = fd;
+                                if (epoll_ctl(epollFD_, EPOLL_CTL_MOD, fd, &ev) == -1) // Try MOD first
+                                    epoll_ctl(epollFD_, EPOLL_CTL_ADD, fd, &ev);       // Fallback (if paused)
+                            }
 						}
+
+                        // Handle Outgoing Data
+                        if (e & EPOLLOUT) {
+                             int alive = srv->handleWrite(client);
+                             if (alive == 0) {
+                                 // Done writing (and closed)
+                                 epoll_ctl(epollFD_, EPOLL_CTL_DEL, fd, 0);
+                             }
+                        }
 						break;
 					}
 					
@@ -229,12 +248,17 @@ void ServerManager::run()
 							response += "\r\n";
 							response += cgi_content;
 							
-							// D. Send Response to Client
-							send(client->getFd(), response.c_str(), response.size(), 0);
-							
-							// E. Clean up Client
-							srv->closeClient(client);
-							std::cout << "[DEBUG] CGI Request Completed." << std::endl;
+							// D. Buffer Response
+							client->appendResponse(response);
+                            
+                            // E. Switch to Writing Mode (Re-add since we deleted it earlier)
+                            struct epoll_event ev;
+                            ft_memset(&ev, 0, sizeof(ev));
+                            ev.events = EPOLLOUT | EPOLLHUP | EPOLLRDHUP;
+                            ev.data.fd = client->getFd();
+                            epoll_ctl(epollFD_, EPOLL_CTL_ADD, client->getFd(), &ev);
+                            
+							std::cout << "[DEBUG] CGI Request Completed. Buffered response." << std::endl;
 						}
 						break;
 					}

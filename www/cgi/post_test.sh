@@ -6,4 +6,6 @@ echo "Method: $REQUEST_METHOD"
 echo "Content-Length: $CONTENT_LENGTH"
 echo "Body:"
 # Read from stdin (POST body)
-cat
+cat && echo
+
+echo -en "UUID: $(USER)"

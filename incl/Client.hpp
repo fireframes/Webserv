@@ -23,6 +23,7 @@ private:
 	std::string	_buffer;
 	CgiHandler*	_cgi_handler;
 	std::string	_cgi_buffer;
+	std::string _response_buffer;
 
 public:
 	Client(int fd);
@@ -40,6 +41,11 @@ public:
 	
 	void appendCgiOutput(const std::string& data);
 	std::string getCgiOutput() const;
+
+	void appendResponse(const std::string& data);
+	std::string& getResponseBuffer();
+	size_t getResponseSize() const;
+	void clearResponseBuffer();
 };
 
 #endif

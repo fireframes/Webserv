@@ -13,7 +13,7 @@
 #include "../incl/Client.hpp"
 
 Client::Client(int fd) 
-    : _fd(fd), _cgi_handler(NULL) {} // Initialize pointer to NULL
+    : _fd(fd), _cgi_handler(NULL), _response_buffer("") {} // Initialize pointer to NULL
 
 Client::~Client() {
     // If a CGI handler was active but not deleted by the server, clean it up here
@@ -60,4 +60,22 @@ void Client::appendCgiOutput(const std::string& data) {
 
 std::string Client::getCgiOutput() const {
     return _cgi_buffer;
+}
+
+// --- Response Buffering Methods ---
+
+void Client::appendResponse(const std::string& data) {
+    _response_buffer.append(data);
+}
+
+std::string& Client::getResponseBuffer() {
+    return _response_buffer;
+}
+
+size_t Client::getResponseSize() const {
+    return _response_buffer.size();
+}
+
+void Client::clearResponseBuffer() {
+    _response_buffer.clear();
 }

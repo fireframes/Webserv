@@ -69,15 +69,15 @@ $(NAME_TEST): $(OBJECT_FILES)
 	@echo "'$(NAME_TEST)' executable successfully created\n"
 
 
-srcs/main.o: srcs/main.cpp
+srcs/main.o: srcs/main.cpp $(HEADER_FILES)
 	@echo "Compiling $< to $@..."
 	@$(CXX) $(CXXFLAGS) -c $< -o $@
 
-srcs/HttpRequest.o: srcs/HttpRequest.cpp
+srcs/HttpRequest.o: srcs/HttpRequest.cpp $(HEADER_FILES)
 	@echo "Compiling $< to $@..."
 	@$(CXX) $(CXXFLAGS) -c $< -o $@
 
-srcs/HttpResponse.o: srcs/HttpResponse.cpp
+srcs/HttpResponse.o: srcs/HttpResponse.cpp $(HEADER_FILES)
 	@echo "Compiling $< to $@..."
 	@$(CXX) $(CXXFLAGS) -c $< -o $@
 
