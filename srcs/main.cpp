@@ -143,7 +143,7 @@ int main(int argc, char **argv)
 	std::string http_response;
 	std::vector<ServerConfig> allServerConfig;
 	
-    std::string config_file = "siege_with_locations.conf";
+    std::string config_file = "conf/siege_with_locations.conf";
 	
     if (argc > 1)
 		config_file = argv[1];
