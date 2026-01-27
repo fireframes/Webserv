@@ -148,7 +148,6 @@ void ServerManager::run()
 						}
 						
 						// Handle Incoming Data
-						// Handle Incoming Data
 						if (e & EPOLLIN) {
 							int alive = srv->handleClient(client);
 							

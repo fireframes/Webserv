@@ -1,6 +1,6 @@
 # Webserv
 
-*This project has been created as part of the 42 curriculum by jchompoo, mmaksimo, yrouzaud.*
+*This project has been created as part of the 42 curriculum by jichompo, mmaksimo, yrouzaud.*
 
 ## Description
 
@@ -71,6 +71,15 @@ make re      # Rebuild from scratch
 ```
 
 ## Resources
+
+**epoll()**
+https://suchprogramming.com/epoll-in-3-easy-steps/
+
+**HTTP server**
+https://medium.com/from-the-scratch/http-server-what-do-you-need-to-know-to-build-a-simple-http-server-from-scratch-d1ef8945e4fa
+
+**TCP socket programming**
+https://w3.cs.jmu.edu/kirkpams/OpenCSF/Books/csf/html/TCPSockets.html
 
 ### Configuration File Parsing
 
@@ -161,3 +170,22 @@ Configuration errors stop parsing immediately with line numbers and context. Inv
 
 **Data Structure Design:**
 Configuration is parsed into hierarchical C++ objects (`Config` → `ServerConfig` → `Location`) with validation during construction. This ensures type safety and encapsulation, with runtime queries optimized for request handling.
+
+**Managing all the servers:**
+Create a server manager by using epoll() to create a verticle scalable server without running out the available resources. 
+
+**How select() VS epoll() works:**
+Originally, select() is used to manage all the server. How select() works is by actively loop through all the socket fd one by one, and check if there is any update from each server. Imagine a classroom of 10 people : at the end of the class, the teacher walks around to each student desk and ask the student personally if they have any questions. With a small classroom, this seems possible. Now imagine if the classroom is filled with 1000 students, now the workload will pile up on the teacher. 
+
+epoll(), on the other hand, does not loop through all the sockets, but if each socket fd is ready for any updates, it puts itself on the list, and the epoll() will check the list periodically. The teacher does not walk one by one to each students anymore, but rather have each student raise their hand instead. 
+
+```
+	int epoll_fd = epoll_create1(0); // initiate the epoll()
+
+	struct epoll_event ev; // create a epoll_event for each fd
+	ft_memset(&ev, 0, sizeof(ev)); // reset all data
+	ev.events = EPOLLIN; // assign to watch only for input event
+	ev.data.fd = fd; // assign the fd
+	if (epoll_ctl(epollFD_, EPOLL_CTL_ADD, fd, &ev) == -1) // EPOLL_CTL_ADD to add this into the watching list.  
+		throw std::runtime_error("epoll_ctl ADD listen fd failed");
+```
