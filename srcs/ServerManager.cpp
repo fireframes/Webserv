@@ -9,11 +9,33 @@
 
 extern volatile sig_atomic_t g_running;
 
+int ServerManager::detect_duplicate_servers(Config& configs)
+{
+	std::vector<ServerConfig>& config = configs.getServers();
+
+	for (size_t i = 0; i < configs.getSize(); i++)
+	{
+		ServerConfig &sc1 = config[i];
+		for (size_t j = i + 1; j < configs.getSize(); j++)
+		{
+			ServerConfig &sc2 = config[j];
+			if (sc1.getPort() == sc2.getPort())
+			{
+				return 1;
+			}
+		}
+	}
+	return 0;
+}
+
 ServerManager::ServerManager(Config& configs)
 {
 	epollFD_ = -1;
 	std::vector<ServerConfig>& config = configs.getServers();
     std::map<int, Server*> port_map;
+
+	if (detect_duplicate_servers(configs))
+		throw std::runtime_error("Duplicate server configurations detected (same host and port)");
 
 	for (size_t i = 0; i < configs.getSize(); i++)
 	{

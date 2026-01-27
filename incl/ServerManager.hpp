@@ -26,6 +26,7 @@ class ServerManager
 		~ServerManager();
 
 		void run();
+		int detect_duplicate_servers(Config& config);
 };
 
 #endif
